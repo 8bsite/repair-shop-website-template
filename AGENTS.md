@@ -14,17 +14,7 @@ Upload `index.html`, LICENSE and CREDITS.md; not this file, README.md or `previe
 
 ## Keep
 - Every `id`, `data-8b-section`, `data-8b-motion` and `data-8b-part` (`section:<id>` styles, `scene:<id>` animation).
-- The motion parts `motion-gate` (head: sets `data-8b-live` on `<html>` only with scroll-driven animation support and no reduced motion), `motion-kit` and `motion`, and every other `data-8b-*` attribute (`data-8b-items` groups, `data-8b-off`, `data-8b-enter`): the CSS and the kit read them. Items ordered by `--i` follow their group; counts the CSS fixes are listed under Known limits.
-- Selectors the scripts use:
-  - `section-script:navigation`: `.nav__bar` `.nav__menu` `.nav__toggle` `.nav__menu-close`
-  - `section-script:opening`: `.op-stage`
-  - `section-script:visit`: `.vs-form` `.vs-status` `data-ok` `data-error`
-  - `scene-script:opening`: `.op-stage` `.op-wm` `.op-second` `.op-stair__word`
-  - `scene-script:diagnosis-scan`: `.dg-list` `.dg-band`
-  - `scene-script:refurb-shelf`: `.rf-pin` `.rf-track`
-  - `scene-script:fleet-cursor`: `.fl-board` `.fl-cursor` `.fl-track` `.fl-win` `.fl-bar`
-  - `scene-script:reviews-read`: `.rv-quote` `data-8b-split` `.rv-sel` `.w`
-  - `scene-script:visit-grow`: `.vs-title` `.vs-w`
+- The parts `tokens`, `base`, `system`, `layers`, `layout`, `motion` and the `8b` style and script (motion runs only inside `@media (prefers-reduced-motion: no-preference)` and `@supports (animation-timeline: view())`, and the script checks the same), and every other `data-8b-*` attribute (`data-8b-items` groups, `data-8b-off`, `data-8b-enter`): the CSS and the kit read them. Items ordered by `--i` follow their group; counts the CSS fixes are listed under Known limits.
 - The REFLOW wordmark on the first screen is not a font: each letter is a 5-column grid of rounded dashes in the markup (.op-wm__letter, .op-wm__row, <i style="grid-column:…">). For another name, redraw the letters in the same way, or replace the block with text.
 - The time bars on the price wall (style="--m:<minutes>") and the pickup windows (style="--a:<hour>;--b:<hour>") are sized from those numbers: update them together with the visible times.
 - Colours and fonts are variables in `:root` (`data-8b-part="tokens"`): `--color-1` #0e0e0e (near-black grained sections), `--color-2` #f5f5f5 (off-white sections, headings), `--color-3` #d0d0d0 (text on dark, wordmark), `--color-4` #8e8e8e (muted text on dark), `--color-5` #575757 (muted text on light), `--color-6` #0000ff (electric blue highlights), `--color-7` #1b1b1b (hairlines on dark), `--color-8` #e2e2e2 (hairlines, form panel); body text needs 4.5:1 contrast.
@@ -37,7 +27,7 @@ Upload `index.html`, LICENSE and CREDITS.md; not this file, README.md or `previe
 - Reserve links on the five refurbished devices: now #visit; owner's target: each device's product or checkout page in your shop.
 - Request a box button in the repair-by-post section: now #visit; owner's target: your mail-in request form or booking page.
 - Open an account button in the business section: now mailto:fleet@reflow.example; owner's target: your business-accounts email or sign-up form.
-- The form in `#visit` (fields `name`, `contact`, `device`, `model`, `fault`, `when`) sends nothing; `section-script:visit` handles its submit in the page (read it before you connect a service). Formspree: `action="https://formspree.io/f/<id>"` and `fetch` POST `new FormData(form)` first. Netlify: `data-netlify="true"` and a hidden `form-name`. Or delete it and the script.
+- The form in `#visit` (fields `name`, `contact`, `device`, `model`, `fault`, `when`) sends nothing. Formspree: `action="https://formspree.io/f/<id>"` and `fetch` POST `new FormData(form)` first. Netlify: `data-netlify="true"` and a hidden `form-name`. Or delete it.
 - The name Reflow (any letter case); the favicon letter and colours in `<link rel="icon">`.
 - Photos (11, Unsplash: opening 3, bench 1, parts 1, refurb 5, visit 1): `src`, no `srcset`/`sizes`, `width`/`height` to the ratio, `alt`, CREDITS.md.
 - `<title>`, meta description, og tags.

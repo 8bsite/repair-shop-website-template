@@ -1,6 +1,6 @@
 # Free HTML repair shop website template with scroll animations and no libraries
 
-Repair shop website template: one free HTML file for a phone, laptop or console repair business, with a twelve-row diagnosis checklist, a price wall, refurbished stock, office pickups, repair by post and a booking form. The look is near-black and white with one electric blue, and the wordmark is drawn from rounded dashes. Its scroll motion runs on CSS with no JavaScript libraries, and an AGENTS.md lets an AI agent rewrite it for your shop.
+Repair shop website template: one free HTML file for a phone, laptop or console repair business, with a twelve-row diagnosis checklist, a price wall, refurbished stock, office pickups, repair by post and a booking form. The look is near-black and white with one electric blue, and the wordmark is drawn from rounded dashes. Its scroll motion runs on CSS with no JavaScript libraries, and an AGENTS.md lets an AI agent make it your repair website.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![one HTML file: no build](https://img.shields.io/badge/one%20HTML%20file-no%20build-orange) ![dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
 
@@ -82,9 +82,9 @@ It fits where a visible price list and a bench customers can watch decide the sa
 
 ## Tech
 
-No JavaScript libraries: CSS scroll-driven animations and a small inline motion script with its own smooth wheel scrolling, 119 KB, no build step. Chrome and Edge 108+, Safari 16+, Firefox 110+ (it uses container query units, cascade layers, small/dynamic viewport units). Without scroll-driven animations (Firefox today) the scroll motion and the smooth wheel are off and each section shows its finished layout, while any load-in or looping animation still plays; with "reduce motion" on, the page is complete and nothing moves on its own (hover effects stay).
+No JavaScript libraries: CSS scroll-driven animations and a small inline motion script with its own smooth wheel scrolling, 173 KB, no build step. Chrome and Edge 111+, Safari 16.2+, Firefox 113+ (it uses color-mix(), container query units, cascade layers, small/dynamic viewport units). Without scroll-driven animations (Firefox today) the scroll motion and the smooth wheel are off and each section shows its finished layout (a load-in or a loop may still play); with "reduce motion" on, the page is complete and nothing moves on its own (hover effects stay).
 
-A GSAP build of the same page is [`index.gsap.html`](index.gsap.html): GSAP 3.13.0, ScrollTrigger, SplitText, Lenis 1.3.27 from jsDelivr, 109 KB; its scroll motion also plays in Firefox. Use one of the two files.
+A GSAP build of the same page is [`index.gsap.html`](index.gsap.html): GSAP 3.13.0, ScrollTrigger, SplitText, Lenis 1.3.27 from jsDelivr, 108 KB; its scroll motion also plays in Firefox. Use one of the two files.
 
 ## License
 
