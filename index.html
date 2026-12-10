@@ -147,6 +147,11 @@
   .skip:focus-visible { outline-color: var(--color-2); }
 }
 </style>
+<style data-8b-part="8b-style">
+@property --i { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --n { syntax: '<number>'; inherits: true; initial-value: 0; }
+@layer base { [data-8b-items] > * { --i: calc(sibling-index() - 1); --n: sibling-count(); } }
+</style>
 <style data-8b-part="system">
 @layer atoms {
 .m-text { font-family: var(--font-1); font-size: 17px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; font-style: normal; }
@@ -202,7 +207,7 @@ textarea.m-field__control { min-height: 96px; resize: vertical; }
 <style data-8b-part="section:navigation">
 @layer sections {
   #navigation .nav__bar { position: fixed; inset: 0 0 auto; z-index: 20; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-1); align-items: center; height: 56px; padding: 0 var(--space-1); background: var(--color-1); color: var(--color-3); transition: transform .45s cubic-bezier(.7, 0, .2, 1); }
-  #navigation .nav__bar.is-hidden { transform: translateY(-100%); }
+  :root #navigation .nav__bar:where(#navigation .nav__bar[data-8b-hidden]) { transform: translateY(-100%); }
   #navigation .nav__brand { display: inline-flex; align-items: center; gap: 10px; justify-self: start; font-family: var(--font-2); font-size: 15px; font-weight: 500; font-stretch: 75%; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
   #navigation .nav__mark { display: inline-flex; gap: 3px; align-items: center; }
   #navigation .nav__mark .m-dash { height: 6px; min-width: 0; width: 7px; }
@@ -228,6 +233,10 @@ textarea.m-field__control { min-height: 96px; resize: vertical; }
   }
   @media (max-width: 26em) { #navigation .nav__end .m-btn { display: none; } }
 }
+@layer sections {
+#navigation #nav-menu[popover]:not(:popover-open) { display: none; }
+}
+@layer base { #navigation :where(#nav-menu[popover]) { position: static; inset: auto; margin: 0; border: 0; padding: 0; width: auto; height: auto; max-width: none; max-height: none; overflow: visible; color: inherit; background-color: transparent; } }
 </style>
 <style data-8b-part="section:opening">
 @layer sections {
@@ -294,11 +303,6 @@ textarea.m-field__control { min-height: 96px; resize: vertical; }
     #opening .t3 { display: none; }
     #opening .op-note { grid-template-columns: 1fr; margin-top: 12px; }
     #opening .op-note__text { grid-column: 1; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    #opening .op-wm__letter { animation: op-in .9s cubic-bezier(.16, .8, .2, 1) backwards; animation-delay: calc(var(--l) * 55ms); }
-    #opening .op-copy { animation: op-rise .8s cubic-bezier(.16, .8, .2, 1) .2s backwards; }
-    #opening .op-wm__row { animation: op-pulse 3.6s cubic-bezier(.65, 0, .25, 1) calc(1.1s + var(--r) * .13s) infinite; }
   }
   @keyframes op-in { from { transform: translateX(calc(var(--u) * -1.6)); } }
   @keyframes op-rise { from { transform: translateY(24px); } }
@@ -381,6 +385,10 @@ textarea.m-field__control { min-height: 96px; resize: vertical; }
     #prices .pr-name { font-size: 15px; }
     #prices .pr-price { font-size: 17px; }
   }
+}
+@layer sections {
+  /* each price group opens with its heading row, which is not an item: the rows after it count from 0 */
+  #prices .pr-table > tbody > tr:not(.pr-group) { --i: calc(sibling-index() - 2); --n: calc(sibling-count() - 1); }
 }
 </style>
 <style data-8b-part="section:bench">
@@ -470,6 +478,10 @@ textarea.m-field__control { min-height: 96px; resize: vertical; }
   @media (max-width: 47.99em) {
     #refurb .rf-track { grid-template-columns: 1fr; }
   }
+}
+@layer sections {
+#refurb .rf-pin-room { display: contents; }
+#refurb .rf-track > * { --i: calc(sibling-index() - 2); --n: calc(sibling-count() - 2); }
 }
 </style>
 <style data-8b-part="section:fleet">
@@ -607,101 +619,254 @@ textarea.m-field__control { min-height: 96px; resize: vertical; }
   @media (max-width: 47.99em) { #footer .ft-brand { grid-column: 1 / -1; } }
 }
 </style>
-<style data-8b-part="motion">
+<style data-8b-part="motion" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
 @layer scenes {
-  @property --motion-spread { syntax: '<number>'; inherits: false; initial-value: 0; }
-  @keyframes motion-spread { to { --motion-spread: 1; } }
-  @keyframes motion-dash { from { scale: 0 1; } }
-  @keyframes motion-select { from { background-size: 0% 100%; color: inherit; } }
-  @keyframes motion-spread-line { from, to { display: flex; } }
-  /* spread: until it has played, the line is a row of its split words .4em apart from the left; every word but the last
-     takes an equal share of the free space as it grows, so at 1 the row is the justified line, and the line returns to
-     its own text layout (and line breaks) when the last word is done. */
-  [data-8b-live] [data-8b-motion~="spread"] { flex-wrap: nowrap; column-gap: .4em; }
-  [data-8b-live] [data-8b-motion~="spread"]:not(.is-in) { display: flex; }
-  [data-8b-live] [data-8b-motion~="spread"].is-in { animation: motion-spread-line calc(1.3s + (var(--n, 1) - 1) * 12ms) linear; }
-  [data-8b-live] [data-8b-motion~="spread"] .w:not(:last-child) { flex-grow: calc(var(--motion-spread) / (var(--n) - 1)); }
-  [data-8b-live] [data-8b-motion~="spread"].is-in .w { animation: motion-spread 1.3s cubic-bezier(0.87, 0, 0.13, 1) calc(var(--i, 0) * 12ms) both; }
-  [data-8b-live] [data-8b-motion~="dash"] .m-dash, [data-8b-live] .m-dash[data-8b-motion~="dash"] { transform-origin: 0% 50%; }
-  [data-8b-live] [data-8b-motion~="dash"]:not(.is-in) .m-dash, [data-8b-live] .m-dash[data-8b-motion~="dash"]:not(.is-in) { scale: 0 1; }
-  [data-8b-live] [data-8b-motion~="dash"].is-in .m-dash, [data-8b-live] .m-dash[data-8b-motion~="dash"].is-in { animation: motion-dash .8s cubic-bezier(0.25, 1, 0.5, 1) calc(var(--i, 0) * 50ms) both; }
-  [data-8b-live] [data-8b-motion~="select"]:not(.is-in) { background-size: 0% 100%; color: inherit; }
-  [data-8b-live] [data-8b-motion~="select"].is-in { animation: motion-select .7s cubic-bezier(0.76, 0, 0.24, 1) both; }
+/* spread: a justified one-line sentence laid out at its natural width, then widened to the full measure; justification
+   moves each word in proportion to its place, as the original's per-word shifts did */
+[data-8b-motion~="spread"] { interpolate-size: allow-keywords; transition: width 1.3s linear(0, 0.0018 16%, 0.0101 24.2%, 0.031 30.6%, 0.0475 33.3%, 0.0681 35.7%, 0.0979 38.2%, 0.1353 40.5%, 0.181 42.6%, 0.2349 44.5%, 0.2965 46.2%, 0.3641 47.7%, 0.4354 49%, 0.5462 50.7%, 0.5991 51.6%, 0.66 52.8%, 0.7155 54.1%, 0.7714 55.7%, 0.8215 57.5%, 0.8628 59.4%, 0.8979 61.5%, 0.9288 64%, 0.9533 66.8%, 0.9719 70%, 0.9851 73.7%, 0.9975 82.5%, 1), word-spacing 1.3s linear(0, 0.0018 16%, 0.0101 24.2%, 0.031 30.6%, 0.0475 33.3%, 0.0681 35.7%, 0.0979 38.2%, 0.1353 40.5%, 0.181 42.6%, 0.2349 44.5%, 0.2965 46.2%, 0.3641 47.7%, 0.4354 49%, 0.5462 50.7%, 0.5991 51.6%, 0.66 52.8%, 0.7155 54.1%, 0.7714 55.7%, 0.8215 57.5%, 0.8628 59.4%, 0.8979 61.5%, 0.9288 64%, 0.9533 66.8%, 0.9719 70%, 0.9851 73.7%, 0.9975 82.5%, 1); }
+[data-8b-motion~="spread"]:not(.is-in) { width: fit-content; word-spacing: .14em; }
+/* dash: each dash grows from its left end; dashes inside items follow the item's number, loose ones their own */
+[data-8b-motion~="dash"] .m-dash, [data-8b-motion~="dash"]:is(.m-dash) { transform-origin: 0% 50%; transition: scale .8s linear(0, 0.1542 4.1%, 0.2929 8.3%, 0.4165 12.6%, 0.5277 17.1%, 0.626 21.8%, 0.7097 26.6%, 0.7824 31.7%, 0.8425 37%, 0.8884 42.2%, 0.9258 47.8%, 0.9544 53.8%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 1); transition-delay: calc(var(--i) * 50ms); }
+[data-8b-motion~="dash"]:not([data-8b-items]) > .m-dash { transition-delay: calc((sibling-index() - 1) * 50ms); }
+[data-8b-motion~="dash"]:not(.is-in) .m-dash, [data-8b-motion~="dash"]:is(.m-dash):not(.is-in) { scale: 0 1; }
+/* select: the accent's background sweeps in from the left while the text turns from its line's colour to light */
+[data-8b-motion~="select"] { transition: background-size .7s linear(0, 0.002 12.5%, 0.0123 19.8%, 0.0371 26.1%, 0.0788 31.5%, 0.112 34.4%, 0.1516 37.1%, 0.1987 39.7%, 0.2513 42.1%, 0.3109 44.4%, 0.3773 46.6%, 0.4426 48.5%, 0.5927 52.5%, 0.648 54.2%, 0.7002 56%, 0.7558 58.2%, 0.8033 60.4%, 0.8451 62.7%, 0.8827 65.2%, 0.9172 68.1%, 0.945 71.2%, 0.9662 74.5%, 0.9816 78.1%, 0.9971 86.2%, 1), color .7s linear(0, 0.002 12.5%, 0.0123 19.8%, 0.0371 26.1%, 0.0788 31.5%, 0.112 34.4%, 0.1516 37.1%, 0.1987 39.7%, 0.2513 42.1%, 0.3109 44.4%, 0.3773 46.6%, 0.4426 48.5%, 0.5927 52.5%, 0.648 54.2%, 0.7002 56%, 0.7558 58.2%, 0.8033 60.4%, 0.8451 62.7%, 0.8827 65.2%, 0.9172 68.1%, 0.945 71.2%, 0.9662 74.5%, 0.9816 78.1%, 0.9971 86.2%, 1); }
+[data-8b-motion~="select"]:not(.is-in) { background-size: 0% 100%; color: inherit; }
+}
 }
 </style>
-<style data-8b-part="scene:opening">
+<style data-8b-part="scene:opening" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --opening-flood { syntax: '<number>'; inherits: false; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer sections {
+    #opening .op-wm__letter { animation: op-in .9s cubic-bezier(.16, .8, .2, 1) backwards; animation-delay: calc(var(--l) * 55ms); }
+    #opening .op-copy { animation: op-rise .8s cubic-bezier(.16, .8, .2, 1) .2s backwards; }
+    #opening .op-wm__row { animation: op-pulse 3.6s cubic-bezier(.65, 0, .25, 1) calc(1.1s + var(--r) * .13s) infinite; }
+}
 @layer scenes {
-  @property --opening-hold { syntax: '<number>'; inherits: true; initial-value: 1; }
-  @property --opening-k { syntax: '<number>'; inherits: false; initial-value: 0; }
-  @property --opening-px { syntax: '<number>'; inherits: false; initial-value: 0; }
-  @property --opening-py { syntax: '<number>'; inherits: false; initial-value: 0; }
-  @keyframes opening-hold { to { --opening-hold: 0; } }
-  @keyframes opening-k { to { --opening-k: 1; } }
-  @keyframes opening-px { to { --opening-px: 1; } }
-  @keyframes opening-py { to { --opening-py: 1; } }
-  @keyframes opening-flood { 0% { opacity: 0; visibility: visible; } 15.748%, 100% { opacity: 1; visibility: visible; } }
-  @keyframes opening-flood-open { from { clip-path: inset(var(--opening-ft) 0px var(--opening-fb) 0px); } to { clip-path: inset(0px); } }
-  @keyframes opening-word { from { translate: var(--opening-wx, 0px) 0; } }
-  @keyframes opening-tile { from { translate: 0 var(--opening-ty); } }
-  [data-8b-live] #opening { --opening-run: 140vh; --opening-unit: 0px; --opening-ft: 0px; --opening-fb: 0px; view-timeline: --opening-stage block; animation: opening-hold linear both; animation-timeline: --opening-stage; animation-range: cover calc(100vh + var(--opening-run) * 0.995) cover calc(100vh + var(--opening-run)); }
-  [data-8b-live] #opening :is(.op-title, .op-lead, .op-actions, .op-bar) { animation: opening-k linear both; animation-timeline: --opening-stage; animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333); translate: 0 calc(-12vh * var(--opening-k) * var(--opening-hold)); opacity: calc(1 - var(--opening-k) * var(--opening-hold)); }
-  [data-8b-live] #opening .op-title { animation-range: cover 100vh cover calc(100vh + var(--opening-run) * 0.28); }
-  [data-8b-live] #opening .op-lead { animation-range: cover calc(100vh + var(--opening-run) * 0.02) cover calc(100vh + var(--opening-run) * 0.3); }
-  [data-8b-live] #opening .op-actions { animation-range: cover calc(100vh + var(--opening-run) * 0.04) cover calc(100vh + var(--opening-run) * 0.32); }
-  [data-8b-live] #opening .op-bar { animation-range: cover calc(100vh + var(--opening-run) * 0.06) cover calc(100vh + var(--opening-run) * 0.34); }
-  [data-8b-live] #opening .op-wm__row i {
-    animation: opening-px linear both, opening-py linear both;
-    animation-timeline: --opening-stage, --opening-stage;
-    animation-timing-function: linear(0, 0.0001, 0.0005, 0.0017, 0.004, 0.0078, 0.0135, 0.0214, 0.032, 0.0456, 0.0625, 0.0832, 0.108, 0.1373, 0.1715, 0.2109, 0.256, 0.3071, 0.3645, 0.4287, 0.5, 0.5713, 0.6355, 0.6929, 0.744, 0.7891, 0.8285, 0.8627, 0.892, 0.9168, 0.9375, 0.9544, 0.968, 0.9786, 0.9865, 0.9922, 0.996, 0.9983, 0.9995, 0.9999, 1), cubic-bezier(0.3333, 0, 0.6667, 0.3333);
-    animation-range: cover calc(100vh + var(--opening-run) * (0.02 + 0.012 * var(--r))) cover calc(100vh + var(--opening-run) * (0.38 + 0.012 * var(--r))), cover calc(100vh + var(--opening-run) * 0.3) cover calc(100vh + var(--opening-run) * 0.46);
-    translate: calc((mod(var(--r), 2) * 2 - 1) * var(--opening-unit) * (1.2 + 0.45 * var(--r)) * var(--opening-px) * var(--opening-hold)) 0;
-    scale: calc(1 + 1.3 * var(--opening-px) * var(--opening-hold)) calc(1 + 1.05 * var(--opening-py) * var(--opening-hold));
-  }
-  [data-8b-live] #opening .op-flood {
-    animation: opening-flood linear none, opening-flood-open linear both;
-    animation-timeline: --opening-stage, --opening-stage;
-    animation-timing-function: linear, linear(0, 0, 0.0001, 0.0003, 0.0008, 0.002, 0.004, 0.0075, 0.0128, 0.0205, 0.0313, 0.0458, 0.0648, 0.0893, 0.12, 0.1582, 0.2048, 0.261, 0.3281, 0.4073, 0.5, 0.5927, 0.672, 0.739, 0.7952, 0.8418, 0.88, 0.9107, 0.9352, 0.9542, 0.9688, 0.9795, 0.9872, 0.9925, 0.996, 0.998, 0.9992, 0.9997, 1, 1, 1);
-    animation-range: cover calc(100vh + var(--opening-run) * 0.36) cover calc(100vh + var(--opening-run) * 0.995), cover calc(100vh + var(--opening-run) * 0.46) cover calc(100vh + var(--opening-run) * 0.76);
-  }
-  /* The second screen's timeline lasts 1.52 (the select ends last): a step at t runs at t / 1.52 of its entry. */
-  [data-8b-live] #opening .op-second { view-timeline: --opening-second block; }
-  [data-8b-live] #opening .op-stair__word { animation: opening-word linear both; animation-timeline: --opening-second; animation-timing-function: linear(0, 0.0963, 0.1855, 0.2679, 0.3439, 0.4138, 0.478, 0.5367, 0.5904, 0.6392, 0.6836, 0.7237, 0.7599, 0.7924, 0.8215, 0.8474, 0.8704, 0.8907, 0.9085, 0.924, 0.9375, 0.9491, 0.959, 0.9674, 0.9744, 0.9802, 0.985, 0.9888, 0.9919, 0.9943, 0.9961, 0.9974, 0.9984, 0.9991, 0.9995, 0.9998, 0.9999, 1, 1, 1, 1); }
-  [data-8b-live] #opening .w1 { animation-range: cover 19.7368vh cover 52.6316vh; }
-  [data-8b-live] #opening .w2 { animation-range: cover 24.3421vh cover 57.2368vh; }
-  [data-8b-live] #opening .w3 { animation-range: cover 28.9474vh cover 61.8421vh; }
-  [data-8b-live] #opening .w4 { animation-range: cover 33.5526vh cover 66.4474vh; }
-  [data-8b-live] #opening .w5 { animation-range: cover 38.1579vh cover 71.0526vh; }
-  [data-8b-live] #opening .op-tile { --opening-ty: 80%; animation: opening-tile linear both; animation-timeline: --opening-second; animation-range: cover 13.1579vh cover 62.5vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); }
-  [data-8b-live] #opening .t1 { --opening-ty: 70%; }
-  [data-8b-live] #opening .t2 { --opening-ty: 140%; }
-  [data-8b-live] #opening .t3 { --opening-ty: 45%; }
-  [data-8b-live] #opening .op-stair .m-select { animation: motion-select linear both; animation-timeline: --opening-second; animation-range: cover 53.9474vh cover 100vh; animation-timing-function: linear(0, 0, 0.0001, 0.0003, 0.0008, 0.002, 0.004, 0.0075, 0.0128, 0.0205, 0.0313, 0.0458, 0.0648, 0.0893, 0.12, 0.1582, 0.2048, 0.261, 0.3281, 0.4073, 0.5, 0.5927, 0.672, 0.739, 0.7952, 0.8418, 0.88, 0.9107, 0.9352, 0.9542, 0.9688, 0.9795, 0.9872, 0.9925, 0.996, 0.998, 0.9992, 0.9997, 1, 1, 1); }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(1) > i { grid-column: 1 / span 4; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(2) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(2) > i:nth-of-type(2) { grid-column: 5 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(3) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(3) > i:nth-of-type(2) { grid-column: 5 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(4) > i { grid-column: 1 / span 4; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(5) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(5) > i:nth-of-type(2) { grid-column: 3 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(6) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(6) > i:nth-of-type(2) { grid-column: 4 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(7) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(7) > i:nth-of-type(2) { grid-column: 5 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(1) > i { grid-column: 1 / span 5; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(2) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(3) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(4) > i { grid-column: 1 / span 4; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(5) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(6) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(7) > i { grid-column: 1 / span 5; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(1) > i { grid-column: 1 / span 5; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(2) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(3) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(4) > i { grid-column: 1 / span 4; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(5) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(6) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(7) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(1) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(2) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(3) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(4) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(5) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(6) > i { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(7) > i { grid-column: 1 / span 5; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(1) > i { grid-column: 2 / span 3; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(2) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(2) > i:nth-of-type(2) { grid-column: 5 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(3) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(3) > i:nth-of-type(2) { grid-column: 5 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(4) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(4) > i:nth-of-type(2) { grid-column: 5 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(5) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(5) > i:nth-of-type(2) { grid-column: 5 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(6) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(6) > i:nth-of-type(2) { grid-column: 5 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(7) > i { grid-column: 2 / span 3; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(1) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(1) > i:nth-of-type(2) { grid-column: 5 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(2) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(2) > i:nth-of-type(2) { grid-column: 5 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(3) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(3) > i:nth-of-type(2) { grid-column: 5 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(4) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(4) > i:nth-of-type(2) { grid-column: 3 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(4) > i:nth-of-type(3) { grid-column: 5 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(5) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(5) > i:nth-of-type(2) { grid-column: 3 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(5) > i:nth-of-type(3) { grid-column: 5 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(6) > i:nth-of-type(1) { grid-column: 1 / span 2; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(6) > i:nth-of-type(2) { grid-column: 4 / span 2; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(7) > i:nth-of-type(1) { grid-column: 1 / span 1; }
+#opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(7) > i:nth-of-type(2) { grid-column: 5 / span 1; }
+html { --ease-power2-inout: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); --ease-power3-inout: linear(0, 0.002 12.5%, 0.0058 16.4%, 0.0123 19.8%, 0.0228 23.1%, 0.0371 26.1%, 0.0558 28.9%, 0.0788 31.5%, 0.0949 33%, 0.112 34.4%, 0.1314 35.8%, 0.1516 37.1%, 0.1739 38.4%, 0.1987 39.7%, 0.2239 40.9%, 0.2513 42.1%, 0.2812 43.3%, 0.3109 44.4%, 0.3429 45.5%, 0.3773 46.6%, 0.4426 48.5%, 0.5426 51.1%, 0.5927 52.5%, 0.648 54.2%, 0.7002 56%, 0.729 57.1%, 0.7558 58.2%, 0.8033 60.4%, 0.8451 62.7%, 0.8827 65.2%, 0.9004 66.6%, 0.9172 68.1%, 0.9317 69.6%, 0.945 71.2%, 0.9662 74.5%, 0.9816 78.1%, 0.9912 81.8%, 0.9971 86.2%, 0.9995 91.3%, 1); --ease-power3-out: linear(0, 0.0776 2%, 0.1542 4.1%, 0.2259 6.2%, 0.2929 8.3%, 0.3555 10.4%, 0.4165 12.6%, 0.4731 14.8%, 0.5277 17.1%, 0.578 19.4%, 0.626 21.8%, 0.6699 24.2%, 0.7097 26.6%, 0.7473 29.1%, 0.7824 31.7%, 0.8137 34.3%, 0.8425 37%, 0.8669 39.6%, 0.8884 42.2%, 0.9085 45%, 0.9258 47.8%, 0.9409 50.7%, 0.9544 53.8%, 0.9658 57%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 0.9994 84.3%, 1); }
+#opening { view-timeline: --opening-t1 block; view-timeline-inset: 0; }
+#opening .op-second { view-timeline: --opening-t2 block; view-timeline-inset: 0; }
+#opening .op-title, #opening .op-lead, #opening .op-actions, #opening .op-bar { animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333); }
+#opening .op-title { animation-name: opening-h1-op-title-translate, opening-h1-op-title-opacity; animation-timeline: --opening-t1; animation-fill-mode: both; transform: none; }
+#opening .op-lead { animation-name: opening-p-op-lead-translate, opening-p-op-lead-opacity; animation-timeline: --opening-t1; animation-fill-mode: both; transform: none; }
+#opening .op-actions { animation-name: opening-div-op-actions-translate, opening-div-op-actions-opacity; animation-timeline: --opening-t1; animation-fill-mode: both; transform: none; }
+#opening .op-bar { animation-name: opening-ul-op-bar-translate, opening-ul-op-bar-opacity; animation-timeline: --opening-t1; animation-fill-mode: both; transform: none; }
+#opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:is(:nth-of-type(1), :nth-of-type(4)) > i, #opening .op-wm > span:nth-of-type(1) > span:is(:nth-of-type(2), :nth-of-type(3)) > span:nth-of-type(-n+7) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(-n+7) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:is(:nth-of-type(1), :nth-of-type(7)) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:is(:nth-of-type(1), :nth-of-type(2), :nth-of-type(3), :nth-of-type(6), :nth-of-type(7)) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:is(:nth-of-type(2), :nth-of-type(3), :nth-of-type(5), :nth-of-type(6), :nth-of-type(7)) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:is(:nth-of-type(2), :nth-of-type(3), :nth-of-type(4), :nth-of-type(5), :nth-of-type(6)) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:is(:nth-of-type(4), :nth-of-type(5)) > i:nth-of-type(-n+3) { animation-timeline: --opening-t1; animation-timing-function: var(--ease-power2-inout), linear; animation-fill-mode: both; transform: none; }
+#opening .op-flood { animation-timeline: --opening-t1; animation-timing-function: linear, linear, var(--ease-power3-inout); animation-fill-mode: both; }
+#opening .t1, #opening .t2, #opening .t3, #opening .w1, #opening .w2, #opening .w3, #opening .w4, #opening .w5, #opening .m-select { animation-timeline: --opening-t2; }
+#opening .t1, #opening .t2, #opening .t3 { animation-range: cover 13.1579vh cover 62.5vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); }
+#opening .t1 { animation-name: opening-figure-op-tile-translate; animation-fill-mode: both; transform: none; }
+#opening .t2 { animation-name: opening-figure-op-tile-translate-2; animation-fill-mode: both; transform: none; }
+#opening .t3 { animation-name: opening-figure-op-tile-translate-3; animation-fill-mode: both; transform: none; }
+#opening .w1 { animation-name: opening-span-op-stair-word-translate; animation-range: cover 19.7368vh cover 52.6316vh; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+#opening .w2 { animation-range: cover 24.3421vh cover 57.2368vh; animation-timing-function: var(--ease-power3-out); animation-fill-mode: both; transform: none; }
+#opening .w3 { animation-range: cover 28.9474vh cover 61.8421vh; animation-fill-mode: both; transform: none; }
+#opening .w4 { animation-range: cover 33.5526vh cover 66.4474vh; animation-fill-mode: both; transform: none; }
+#opening .w5 { animation-range: cover 38.1579vh cover 71.0526vh; animation-timing-function: var(--ease-power3-out); animation-fill-mode: both; transform: none; }
+#opening .m-select { animation-name: opening-span-m-select-backgroundsize, opening-span-m-select-color; animation-range: cover 53.9474vh cover 100vh; animation-timing-function: var(--ease-power3-inout); animation-fill-mode: both; }
+@keyframes opening-h1-op-title-translate { 0% { translate: 0px 0px; } 28.1407% { translate: 0px -12vh; } 99.998% { translate: 0px -12vh; } 100% { translate: 0px 0px; } }
+@keyframes opening-h1-op-title-opacity { 0% { opacity: 1; } 28.1407% { opacity: 0; } 99.998% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes opening-p-op-lead-translate { 0% { translate: 0px 0px; } 28.7179% { translate: 0px -12vh; } 99.998% { translate: 0px -12vh; } 100% { translate: 0px 0px; } }
+@keyframes opening-p-op-lead-opacity { 0% { opacity: 1; } 28.7179% { opacity: 0; } 99.998% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes opening-div-op-actions-translate { 0% { translate: 0px 0px; } 29.3194% { translate: 0px -12vh; } 99.998% { translate: 0px -12vh; } 100% { translate: 0px 0px; } }
+@keyframes opening-div-op-actions-opacity { 0% { opacity: 1; } 29.3194% { opacity: 0; } 99.998% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes opening-ul-op-bar-translate { 0% { translate: 0px 0px; } 29.9465% { translate: 0px -12vh; } 99.998% { translate: 0px -12vh; } 100% { translate: 0px 0px; } }
+@keyframes opening-ul-op-bar-opacity { 0% { opacity: 1; } 29.9465% { opacity: 0; } 99.998% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes opening-span-op-wm-row-i-translate-d { 0% { translate: 0px 0px; } 36.9231% { translate: -4.152vw 0px; } 99.998% { translate: -4.152vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-translate-m { 0% { translate: 0px 0px; } 36.9231% { translate: -68.738% 0px; } 99.998% { translate: -68.738% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-scale { 0% { scale: 1; } 0.0103% { scale: 1; } 1.2205% { scale: 1.0002 1; } 1.2308% { scale: 1.0002 1; } 1.241% { scale: 1.0002 1; } 1.3675% { scale: 1.0003 1; } 2.041% { scale: 1.0009 1; } 2.0513% { scale: 1.0009 1; } 2.0615% { scale: 1.0009 1; } 2.4513% { scale: 1.0015 1; } 2.4615% { scale: 1.0015 1; } 2.4718% { scale: 1.0016 1; } 3.0769% { scale: 1.003 1; } 3.6821% { scale: 1.0052 1; } 3.6923% { scale: 1.0052 1; } 3.7026% { scale: 1.0052 1; } 4.0923% { scale: 1.0071 1; } 4.1026% { scale: 1.0071 1; } 4.1128% { scale: 1.0072 1; } 4.7864% { scale: 1.0113 1; } 4.9128% { scale: 1.0122 1; } 4.9231% { scale: 1.0123 1; } 4.9333% { scale: 1.0124 1; } 6.1436% { scale: 1.024 1; } 6.1538% { scale: 1.0241 1; } 6.1641% { scale: 1.0242 1; } 6.4957% { scale: 1.0283 1; } 7.3744% { scale: 1.0414 1; } 7.3846% { scale: 1.0416 1; } 7.3949% { scale: 1.0418 1; } 8.2051% { scale: 1.0571 1; } 9.9146% { scale: 1.1007 1; } 11.6239% { scale: 1.1622 1; } 13.3333% { scale: 1.2449 1; } 15.0428% { scale: 1.3516 1; } 16.7521% { scale: 1.4856 1; } 18.4615% { scale: 1.65 1; } 20.171% { scale: 1.8144 1; } 21.8803% { scale: 1.9484 1; } 23.5897% { scale: 2.0551 1; } 25.2992% { scale: 2.1378 1; } 26.6564% { scale: 2.1882 1; } 26.6667% { scale: 2.1885 1; } 26.6769% { scale: 2.1889 1; } 27.0085% { scale: 2.1993 1; } 28.7077% { scale: 2.2427 1; } 28.7179% { scale: 2.2429 1; } 28.7282% { scale: 2.2431 1; } 30.4274% { scale: 2.2717 1.0114; } 30.759% { scale: 2.2758 1.0162; } 30.7692% { scale: 2.2759 1.0164; } 30.7795% { scale: 2.276 1.0166; } 32.1367% { scale: 2.2887 1.0456; } 32.8103% { scale: 2.2928 1.0653; } 32.8205% { scale: 2.2929 1.0656; } 32.8308% { scale: 2.2929 1.066; } 33.8462% { scale: 2.297 1.1025; } 34.8615% { scale: 2.2991 1.1472; } 34.8718% { scale: 2.2991 1.1477; } 34.8821% { scale: 2.2991 1.1481; } 35.5556% { scale: 2.2997 1.1823; } 36.9128% { scale: 2.3 1.2618; } 36.9231% { scale: 2.3 1.2625; } 36.9333% { scale: 2.3 1.2632; } 37.2649% { scale: 2.3 1.2848; } 38.1436% { scale: 2.3 1.3464; } 38.1538% { scale: 2.3 1.3472; } 38.1641% { scale: 2.3 1.3479; } 38.9744% { scale: 2.3 1.4102; } 39.3744% { scale: 2.3 1.4428; } 39.3846% { scale: 2.3 1.4436; } 39.3949% { scale: 2.3 1.4445; } 40.6051% { scale: 2.3 1.551; } 40.6154% { scale: 2.3 1.5519; } 40.6256% { scale: 2.3 1.5529; } 40.6838% { scale: 2.3 1.5583; } 41.8359% { scale: 2.3 1.671; } 41.8462% { scale: 2.3 1.672; } 41.8564% { scale: 2.3 1.6731; } 42.3931% { scale: 2.3 1.7292; } 43.0667% { scale: 2.3 1.8028; } 43.0769% { scale: 2.3 1.8039; } 43.0872% { scale: 2.3 1.8051; } 44.1026% { scale: 2.3 1.9229; } 44.2974% { scale: 2.3 1.9464; } 44.3077% { scale: 2.3 1.9476; } 44.3179% { scale: 2.3 1.9489; } 45.1179% { scale: 2.3 2.0487; } 45.1282% { scale: 2.3 2.05; } 45.1385% { scale: 2.3 2.05; } 45.812% { scale: 2.3 2.05; } 47.5213% { scale: 2.3 2.05; } 49.2308% { scale: 2.3 2.05; } 50.9402% { scale: 2.3 2.05; } 52.6495% { scale: 2.3 2.05; } 54.359% { scale: 2.3 2.05; } 56.0684% { scale: 2.3 2.05; } 57.7777% { scale: 2.3 2.05; } 59.4872% { scale: 2.3 2.05; } 61.1966% { scale: 2.3 2.05; } 62.9059% { scale: 2.3 2.05; } 64.6154% { scale: 2.3 2.05; } 66.3248% { scale: 2.3 2.05; } 68.0342% { scale: 2.3 2.05; } 69.7436% { scale: 2.3 2.05; } 71.453% { scale: 2.3 2.05; } 73.1624% { scale: 2.3 2.05; } 74.8718% { scale: 2.3 2.05; } 75.8872% { scale: 2.3 2.05; } 75.8974% { scale: 2.3 2.05; } 75.9077% { scale: 2.3 2.05; } 76.5812% { scale: 2.3 2.05; } 78.2906% { scale: 2.3 2.05; } 80% { scale: 2.3 2.05; } 81.7094% { scale: 2.3 2.05; } 83.4188% { scale: 2.3 2.05; } 85.1282% { scale: 2.3 2.05; } 86.8376% { scale: 2.3 2.05; } 88.547% { scale: 2.3 2.05; } 90.2564% { scale: 2.3 2.05; } 91.9658% { scale: 2.3 2.05; } 93.6752% { scale: 2.3 2.05; } 95.3846% { scale: 2.3 2.05; } 97.0941% { scale: 2.3 2.05; } 98.8034% { scale: 2.3 2.05; } 99.9897% { scale: 2.3 2.05; } 100% { scale: 1; } }
+@keyframes opening-span-op-wm-row-i-translate-8-d { 0% { translate: 0px 0px; } 37.3832% { translate: 5.709vw 0px; } 99.998% { translate: 5.709vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-translate-8-m { 0% { translate: 0px 0px; } 37.3832% { translate: 440.178% 0px; } 99.998% { translate: 440.178% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-scale-8 { 0% { scale: 1; } 0.0104% { scale: 1; } 0.1384% { scale: 1; } 0.8204% { scale: 1.0001 1; } 0.8307% { scale: 1.0001 1; } 0.8411% { scale: 1.0001 1; } 1.2357% { scale: 1.0002 1; } 1.2461% { scale: 1.0002 1; } 1.2565% { scale: 1.0002 1; } 1.8692% { scale: 1.0007 1; } 2.4818% { scale: 1.0015 1; } 2.4922% { scale: 1.0015 1; } 2.5026% { scale: 1.0016 1; } 2.8972% { scale: 1.0024 1; } 2.9076% { scale: 1.0024 1; } 2.918% { scale: 1.0025 1; } 3.5999% { scale: 1.0046 1; } 3.7279% { scale: 1.0052 1; } 3.7383% { scale: 1.0052 1; } 3.7487% { scale: 1.0052 1; } 4.974% { scale: 1.0122 1; } 4.9844% { scale: 1.0123 1; } 4.9948% { scale: 1.0124 1; } 5.3305% { scale: 1.0151 1; } 6.2201% { scale: 1.024 1; } 6.2305% { scale: 1.0241 1; } 6.2409% { scale: 1.0242 1; } 7.0613% { scale: 1.035 1; } 8.792% { scale: 1.0676 1; } 10.5226% { scale: 1.116 1; } 12.2534% { scale: 1.1831 1; } 13.9841% { scale: 1.2722 1; } 15.7147% { scale: 1.3863 1; } 17.4455% { scale: 1.5285 1; } 19.1762% { scale: 1.6993 1; } 20.9069% { scale: 1.8548 1; } 22.6376% { scale: 1.9809 1; } 24.3683% { scale: 2.0806 1; } 25.7425% { scale: 2.143 1; } 25.7529% { scale: 2.1434 1; } 25.7632% { scale: 2.1438 1; } 26.099% { scale: 2.157 1; } 27.8193% { scale: 2.2129 1; } 27.8297% { scale: 2.2132 1; } 27.8401% { scale: 2.2135 1; } 29.5604% { scale: 2.2524 1.0114; } 29.8962% { scale: 2.2582 1.0162; } 29.9065% { scale: 2.2584 1.0164; } 29.9169% { scale: 2.2586 1.0166; } 31.2911% { scale: 2.2775 1.0456; } 31.973% { scale: 2.2842 1.0653; } 31.9834% { scale: 2.2843 1.0656; } 31.9938% { scale: 2.2844 1.066; } 33.0218% { scale: 2.2917 1.1025; } 34.0498% { scale: 2.2963 1.1472; } 34.0602% { scale: 2.2963 1.1477; } 34.0706% { scale: 2.2964 1.1481; } 34.7525% { scale: 2.2982 1.1823; } 36.1267% { scale: 2.2998 1.2618; } 36.1371% { scale: 2.2998 1.2625; } 36.1475% { scale: 2.2998 1.2632; } 36.4832% { scale: 2.2999 1.2848; } 37.3728% { scale: 2.3 1.3464; } 37.3832% { scale: 2.3 1.3472; } 37.3936% { scale: 2.3 1.3479; } 38.2139% { scale: 2.3 1.4102; } 38.6189% { scale: 2.3 1.4428; } 38.6293% { scale: 2.3 1.4436; } 38.6397% { scale: 2.3 1.4445; } 39.865% { scale: 2.3 1.551; } 39.8754% { scale: 2.3 1.5519; } 39.8858% { scale: 2.3 1.5529; } 39.9447% { scale: 2.3 1.5583; } 41.1111% { scale: 2.3 1.671; } 41.1215% { scale: 2.3 1.672; } 41.1319% { scale: 2.3 1.6731; } 41.6753% { scale: 2.3 1.7292; } 42.3572% { scale: 2.3 1.8028; } 42.3676% { scale: 2.3 1.8039; } 42.378% { scale: 2.3 1.8051; } 43.406% { scale: 2.3 1.9229; } 43.6033% { scale: 2.3 1.9464; } 43.6137% { scale: 2.3 1.9476; } 43.6241% { scale: 2.3 1.9489; } 44.4341% { scale: 2.3 2.0487; } 44.4444% { scale: 2.3 2.05; } 44.4548% { scale: 2.3 2.05; } 45.1368% { scale: 2.3 2.05; } 46.8674% { scale: 2.3 2.05; } 48.5981% { scale: 2.3 2.05; } 50.3289% { scale: 2.3 2.05; } 52.0595% { scale: 2.3 2.05; } 53.7902% { scale: 2.3 2.05; } 55.521% { scale: 2.3 2.05; } 57.2516% { scale: 2.3 2.05; } 58.9823% { scale: 2.3 2.05; } 60.7131% { scale: 2.3 2.05; } 62.4437% { scale: 2.3 2.05; } 64.1745% { scale: 2.3 2.05; } 65.9052% { scale: 2.3 2.05; } 67.6358% { scale: 2.3 2.05; } 69.3666% { scale: 2.3 2.05; } 71.0973% { scale: 2.3 2.05; } 72.8279% { scale: 2.3 2.05; } 74.5587% { scale: 2.3 2.05; } 75.5867% { scale: 2.3 2.05; } 75.5971% { scale: 2.3 2.05; } 75.6075% { scale: 2.3 2.05; } 76.2894% { scale: 2.3 2.05; } 78.02% { scale: 2.3 2.05; } 79.7508% { scale: 2.3 2.05; } 81.4815% { scale: 2.3 2.05; } 83.2121% { scale: 2.3 2.05; } 84.9429% { scale: 2.3 2.05; } 86.6736% { scale: 2.3 2.05; } 88.4043% { scale: 2.3 2.05; } 90.135% { scale: 2.3 2.05; } 91.8657% { scale: 2.3 2.05; } 93.5964% { scale: 2.3 2.05; } 95.3271% { scale: 2.3 2.05; } 97.0578% { scale: 2.3 2.05; } 98.7885% { scale: 2.3 2.05; } 99.9896% { scale: 2.3 2.05; } 100% { scale: 1; } }
+@keyframes opening-span-op-wm-row-i-translate-17-d { 0% { translate: 0px 0px; } 37.8549% { translate: -7.266vw 0px; } 99.998% { translate: -7.266vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-translate-17-m { 0% { translate: 0px 0px; } 37.8549% { translate: -560.227% 0px; } 99.998% { translate: -560.227% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-scale-17 { 0% { scale: 1; } 0.0105% { scale: 1; } 0.6309% { scale: 1; } 1.2513% { scale: 1.0002 1; } 1.2618% { scale: 1.0002 1; } 1.2723% { scale: 1.0002 1; } 1.6719% { scale: 1.0004 1; } 1.6824% { scale: 1.0005 1; } 1.693% { scale: 1.0005 1; } 2.3835% { scale: 1.0013 1; } 2.5131% { scale: 1.0015 1; } 2.5237% { scale: 1.0015 1; } 2.5342% { scale: 1.0016 1; } 3.775% { scale: 1.0052 1; } 3.7855% { scale: 1.0052 1; } 3.796% { scale: 1.0052 1; } 4.136% { scale: 1.0068 1; } 5.0368% { scale: 1.0122 1; } 5.0473% { scale: 1.0123 1; } 5.0578% { scale: 1.0124 1; } 5.8885% { scale: 1.0196 1; } 7.6411% { scale: 1.0428 1; } 9.3936% { scale: 1.0795 1; } 11.1462% { scale: 1.1327 1; } 12.8987% { scale: 1.2057 1; } 14.6512% { scale: 1.3015 1; } 16.4038% { scale: 1.4231 1; } 18.1564% { scale: 1.5738 1; } 19.9088% { scale: 1.746 1; } 21.6614% { scale: 1.8929 1; } 23.414% { scale: 2.0113 1; } 24.8055% { scale: 2.087 1; } 24.816% { scale: 2.0875 1; } 24.8265% { scale: 2.088 1; } 25.1665% { scale: 2.1042 1; } 26.9085% { scale: 2.1743 1; } 26.919% { scale: 2.1746 1; } 26.9295% { scale: 2.175 1; } 28.6716% { scale: 2.2258 1.0114; } 29.0116% { scale: 2.2337 1.0162; } 29.0221% { scale: 2.2339 1.0164; } 29.0326% { scale: 2.2342 1.0166; } 30.4241% { scale: 2.2607 1.0456; } 31.1146% { scale: 2.2706 1.0653; } 31.1251% { scale: 2.2708 1.0656; } 31.1356% { scale: 2.2709 1.066; } 32.1767% { scale: 2.2825 1.1025; } 33.2177% { scale: 2.2904 1.1472; } 33.2282% { scale: 2.2905 1.1477; } 33.2387% { scale: 2.2906 1.1481; } 33.9292% { scale: 2.2942 1.1823; } 35.3207% { scale: 2.2984 1.2618; } 35.3312% { scale: 2.2985 1.2625; } 35.3417% { scale: 2.2985 1.2632; } 35.6817% { scale: 2.299 1.2848; } 36.5825% { scale: 2.2998 1.3464; } 36.5931% { scale: 2.2998 1.3472; } 36.6036% { scale: 2.2998 1.3479; } 37.4343% { scale: 2.3 1.4102; } 37.8444% { scale: 2.3 1.4428; } 37.8549% { scale: 2.3 1.4436; } 37.8654% { scale: 2.3 1.4445; } 39.1062% { scale: 2.3 1.551; } 39.1167% { scale: 2.3 1.5519; } 39.1272% { scale: 2.3 1.5529; } 39.1869% { scale: 2.3 1.5583; } 40.368% { scale: 2.3 1.671; } 40.3785% { scale: 2.3 1.672; } 40.3891% { scale: 2.3 1.6731; } 40.9393% { scale: 2.3 1.7292; } 41.6299% { scale: 2.3 1.8028; } 41.6404% { scale: 2.3 1.8039; } 41.6509% { scale: 2.3 1.8051; } 42.6919% { scale: 2.3 1.9229; } 42.8917% { scale: 2.3 1.9464; } 42.9022% { scale: 2.3 1.9476; } 42.9127% { scale: 2.3 1.9489; } 43.7329% { scale: 2.3 2.0487; } 43.7434% { scale: 2.3 2.05; } 43.7539% { scale: 2.3 2.05; } 44.4445% { scale: 2.3 2.05; } 46.197% { scale: 2.3 2.05; } 47.9495% { scale: 2.3 2.05; } 49.7021% { scale: 2.3 2.05; } 51.4546% { scale: 2.3 2.05; } 53.2072% { scale: 2.3 2.05; } 54.9597% { scale: 2.3 2.05; } 56.7122% { scale: 2.3 2.05; } 58.4648% { scale: 2.3 2.05; } 60.2174% { scale: 2.3 2.05; } 61.9698% { scale: 2.3 2.05; } 63.7224% { scale: 2.3 2.05; } 65.475% { scale: 2.3 2.05; } 67.2274% { scale: 2.3 2.05; } 68.98% { scale: 2.3 2.05; } 70.7326% { scale: 2.3 2.05; } 72.4851% { scale: 2.3 2.05; } 74.2376% { scale: 2.3 2.05; } 75.2787% { scale: 2.3 2.05; } 75.2892% { scale: 2.3 2.05; } 75.2997% { scale: 2.3 2.05; } 75.9902% { scale: 2.3 2.05; } 77.7427% { scale: 2.3 2.05; } 79.4953% { scale: 2.3 2.05; } 81.2478% { scale: 2.3 2.05; } 83.0003% { scale: 2.3 2.05; } 84.7529% { scale: 2.3 2.05; } 86.5055% { scale: 2.3 2.05; } 88.2579% { scale: 2.3 2.05; } 90.0105% { scale: 2.3 2.05; } 91.7631% { scale: 2.3 2.05; } 93.5156% { scale: 2.3 2.05; } 95.2681% { scale: 2.3 2.05; } 97.0207% { scale: 2.3 2.05; } 98.7732% { scale: 2.3 2.05; } 99.9895% { scale: 2.3 2.05; } 100% { scale: 1; } }
+@keyframes opening-span-op-wm-row-i-translate-26-d { 0% { translate: 0px 0px; } 38.3387% { translate: 8.823vw 0px; } 99.998% { translate: 8.823vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-translate-26-m { 0% { translate: 0px 0px; } 38.3387% { translate: 146.069% 0px; } 99.998% { translate: 146.069% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-scale-26 { 0% { scale: 1; } 0.0106% { scale: 1; } 0.4153% { scale: 1; } 0.426% { scale: 1; } 0.4366% { scale: 1; } 1.136% { scale: 1.0001 1; } 1.2673% { scale: 1.0002 1; } 1.278% { scale: 1.0002 1; } 1.2886% { scale: 1.0002 1; } 2.5453% { scale: 1.0015 1; } 2.5559% { scale: 1.0015 1; } 2.5666% { scale: 1.0016 1; } 2.9109% { scale: 1.0023 1; } 3.8232% { scale: 1.0052 1; } 3.8339% { scale: 1.0052 1; } 3.8445% { scale: 1.0052 1; } 4.6858% { scale: 1.0095 1; } 6.4608% { scale: 1.0249 1; } 8.2357% { scale: 1.0515 1; } 10.0106% { scale: 1.0926 1; } 11.7856% { scale: 1.1511 1; } 13.5605% { scale: 1.2301 1; } 15.3355% { scale: 1.3328 1; } 17.1104% { scale: 1.4622 1; } 18.8853% { scale: 1.6215 1; } 20.6603% { scale: 1.7902 1; } 22.4353% { scale: 1.9288 1; } 23.8445% { scale: 2.019 1; } 23.8552% { scale: 2.0196 1; } 23.8658% { scale: 2.0203 1; } 24.2101% { scale: 2.0398 1; } 25.9744% { scale: 2.1256 1; } 25.9851% { scale: 2.126 1; } 25.9957% { scale: 2.1265 1; } 27.7601% { scale: 2.1908 1.0114; } 28.1044% { scale: 2.2011 1.0162; } 28.115% { scale: 2.2014 1.0164; } 28.1257% { scale: 2.2017 1.0166; } 29.5349% { scale: 2.237 1.0456; } 30.2343% { scale: 2.2509 1.0653; } 30.2449% { scale: 2.2511 1.0656; } 30.2556% { scale: 2.2513 1.066; } 31.3099% { scale: 2.268 1.1025; } 32.3642% { scale: 2.2803 1.1472; } 32.3749% { scale: 2.2804 1.1477; } 32.3855% { scale: 2.2805 1.1481; } 33.0849% { scale: 2.2866 1.1823; } 34.4941% { scale: 2.2948 1.2618; } 34.5048% { scale: 2.2948 1.2625; } 34.5154% { scale: 2.2948 1.2632; } 34.8597% { scale: 2.2961 1.2848; } 35.7721% { scale: 2.2984 1.3464; } 35.7827% { scale: 2.2985 1.3472; } 35.7934% { scale: 2.2985 1.3479; } 36.6347% { scale: 2.2995 1.4102; } 37.0501% { scale: 2.2998 1.4428; } 37.0607% { scale: 2.2998 1.4436; } 37.0714% { scale: 2.2998 1.4445; } 38.328% { scale: 2.3 1.551; } 38.3387% { scale: 2.3 1.5519; } 38.3493% { scale: 2.3 1.5529; } 38.4097% { scale: 2.3 1.5583; } 39.606% { scale: 2.3 1.671; } 39.6166% { scale: 2.3 1.672; } 39.6273% { scale: 2.3 1.6731; } 40.1846% { scale: 2.3 1.7292; } 40.8839% { scale: 2.3 1.8028; } 40.8946% { scale: 2.3 1.8039; } 40.9052% { scale: 2.3 1.8051; } 41.9595% { scale: 2.3 1.9229; } 42.1619% { scale: 2.3 1.9464; } 42.1725% { scale: 2.3 1.9476; } 42.1832% { scale: 2.3 1.9489; } 43.0138% { scale: 2.3 2.0487; } 43.0245% { scale: 2.3 2.05; } 43.0351% { scale: 2.3 2.05; } 43.7345% { scale: 2.3 2.05; } 45.5094% { scale: 2.3 2.05; } 47.2843% { scale: 2.3 2.05; } 49.0593% { scale: 2.3 2.05; } 50.8342% { scale: 2.3 2.05; } 52.6092% { scale: 2.3 2.05; } 54.3841% { scale: 2.3 2.05; } 56.159% { scale: 2.3 2.05; } 57.934% { scale: 2.3 2.05; } 59.7089% { scale: 2.3 2.05; } 61.4838% { scale: 2.3 2.05; } 63.2588% { scale: 2.3 2.05; } 65.0338% { scale: 2.3 2.05; } 66.8086% { scale: 2.3 2.05; } 68.5836% { scale: 2.3 2.05; } 70.3586% { scale: 2.3 2.05; } 72.1334% { scale: 2.3 2.05; } 73.9084% { scale: 2.3 2.05; } 74.9627% { scale: 2.3 2.05; } 74.9734% { scale: 2.3 2.05; } 74.984% { scale: 2.3 2.05; } 75.6834% { scale: 2.3 2.05; } 77.4583% { scale: 2.3 2.05; } 79.2332% { scale: 2.3 2.05; } 81.0082% { scale: 2.3 2.05; } 82.7831% { scale: 2.3 2.05; } 84.558% { scale: 2.3 2.05; } 86.333% { scale: 2.3 2.05; } 88.1079% { scale: 2.3 2.05; } 89.8829% { scale: 2.3 2.05; } 91.6578% { scale: 2.3 2.05; } 93.4327% { scale: 2.3 2.05; } 95.2077% { scale: 2.3 2.05; } 96.9826% { scale: 2.3 2.05; } 98.7575% { scale: 2.3 2.05; } 99.9894% { scale: 2.3 2.05; } 100% { scale: 1; } }
+@keyframes opening-span-op-wm-row-i-translate-35-d { 0% { translate: 0px 0px; } 38.835% { translate: -10.379vw 0px; } 99.998% { translate: -10.379vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-translate-35-m { 0% { translate: 0px 0px; } 38.835% { translate: -800.324% 0px; } 99.998% { translate: -800.324% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-scale-35 { 0% { scale: 1; } 0.0108% { scale: 1; } 1.2837% { scale: 1.0002 1; } 1.2945% { scale: 1.0002 1; } 1.3053% { scale: 1.0002 1; } 1.654% { scale: 1.0004 1; } 2.5782% { scale: 1.0015 1; } 2.589% { scale: 1.0015 1; } 2.5998% { scale: 1.0016 1; } 3.452% { scale: 1.0037 1; } 5.2499% { scale: 1.0128 1; } 7.0478% { scale: 1.0311 1; } 8.8457% { scale: 1.0615 1; } 10.6437% { scale: 1.1071 1; } 12.4415% { scale: 1.171 1; } 14.2395% { scale: 1.2563 1; } 16.0374% { scale: 1.3662 1; } 17.8353% { scale: 1.5037 1; } 19.6332% { scale: 1.6714 1; } 21.4312% { scale: 1.832 1; } 22.8587% { scale: 1.938 1; } 22.8695% { scale: 1.9387 1; } 22.8803% { scale: 1.9394 1; } 23.229% { scale: 1.9626 1; } 25.0162% { scale: 2.0657 1; } 25.027% { scale: 2.0663 1; } 25.0378% { scale: 2.0668 1; } 26.8249% { scale: 2.1462 1.0114; } 27.1737% { scale: 2.1592 1.0162; } 27.1845% { scale: 2.1596 1.0164; } 27.1953% { scale: 2.16 1.0166; } 28.6228% { scale: 2.2054 1.0456; } 29.3312% { scale: 2.2238 1.0653; } 29.342% { scale: 2.224 1.0656; } 29.3528% { scale: 2.2243 1.066; } 30.4207% { scale: 2.2471 1.1025; } 31.4887% { scale: 2.2648 1.1472; } 31.4995% { scale: 2.265 1.1477; } 31.5102% { scale: 2.2651 1.1481; } 32.2187% { scale: 2.2743 1.1823; } 33.6462% { scale: 2.2876 1.2618; } 33.657% { scale: 2.2877 1.2625; } 33.6677% { scale: 2.2878 1.2632; } 34.0165% { scale: 2.2901 1.2848; } 34.9407% { scale: 2.2948 1.3464; } 34.9515% { scale: 2.2948 1.3472; } 34.9622% { scale: 2.2948 1.3479; } 35.8145% { scale: 2.2976 1.4102; } 36.2352% { scale: 2.2984 1.4428; } 36.246% { scale: 2.2985 1.4436; } 36.2567% { scale: 2.2985 1.4445; } 37.5297% { scale: 2.2998 1.551; } 37.5405% { scale: 2.2998 1.5519; } 37.5512% { scale: 2.2998 1.5529; } 37.6124% { scale: 2.2998 1.5583; } 38.8242% { scale: 2.3 1.671; } 38.835% { scale: 2.3 1.672; } 38.8457% { scale: 2.3 1.6731; } 39.4102% { scale: 2.3 1.7292; } 40.1187% { scale: 2.3 1.8028; } 40.1294% { scale: 2.3 1.8039; } 40.1402% { scale: 2.3 1.8051; } 41.2082% { scale: 2.3 1.9229; } 41.4132% { scale: 2.3 1.9464; } 41.4239% { scale: 2.3 1.9476; } 41.4347% { scale: 2.3 1.9489; } 42.2762% { scale: 2.3 2.0487; } 42.2869% { scale: 2.3 2.05; } 42.2977% { scale: 2.3 2.05; } 43.0061% { scale: 2.3 2.05; } 44.804% { scale: 2.3 2.05; } 46.6019% { scale: 2.3 2.05; } 48.3999% { scale: 2.3 2.05; } 50.1977% { scale: 2.3 2.05; } 51.9957% { scale: 2.3 2.05; } 53.7936% { scale: 2.3 2.05; } 55.5915% { scale: 2.3 2.05; } 57.3894% { scale: 2.3 2.05; } 59.1874% { scale: 2.3 2.05; } 60.9852% { scale: 2.3 2.05; } 62.7832% { scale: 2.3 2.05; } 64.5811% { scale: 2.3 2.05; } 66.379% { scale: 2.3 2.05; } 68.1769% { scale: 2.3 2.05; } 69.9749% { scale: 2.3 2.05; } 71.7727% { scale: 2.3 2.05; } 73.5707% { scale: 2.3 2.05; } 74.6386% { scale: 2.3 2.05; } 74.6494% { scale: 2.3 2.05; } 74.6602% { scale: 2.3 2.05; } 75.3686% { scale: 2.3 2.05; } 77.1665% { scale: 2.3 2.05; } 78.9644% { scale: 2.3 2.05; } 80.7624% { scale: 2.3 2.05; } 82.5602% { scale: 2.3 2.05; } 84.3581% { scale: 2.3 2.05; } 86.1561% { scale: 2.3 2.05; } 87.9539% { scale: 2.3 2.05; } 89.7519% { scale: 2.3 2.05; } 91.5498% { scale: 2.3 2.05; } 93.3477% { scale: 2.3 2.05; } 95.1456% { scale: 2.3 2.05; } 96.9436% { scale: 2.3 2.05; } 98.7414% { scale: 2.3 2.05; } 99.9892% { scale: 2.3 2.05; } 100% { scale: 1; } }
+@keyframes opening-span-op-wm-row-i-translate-45-d { 0% { translate: 0px 0px; } 39.3443% { translate: 11.936vw 0px; } 99.998% { translate: 11.936vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-translate-45-m { 0% { translate: 0px 0px; } 39.3443% { translate: 920.373% 0px; } 99.998% { translate: 920.373% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-scale-45 { 0% { scale: 1; } 0.0109% { scale: 1; } 0.3643% { scale: 1; } 1.3005% { scale: 1.0002 1; } 1.3115% { scale: 1.0002 1; } 1.3224% { scale: 1.0002 1; } 2.1858% { scale: 1.0009 1; } 4.0073% { scale: 1.0055 1; } 5.8287% { scale: 1.0169 1; } 7.6503% { scale: 1.0382 1; } 9.4718% { scale: 1.0726 1; } 11.2932% { scale: 1.123 1; } 13.1148% { scale: 1.1926 1; } 14.9363% { scale: 1.2845 1; } 16.7577% { scale: 1.4018 1; } 18.5792% { scale: 1.5476 1; } 20.4008% { scale: 1.7196 1; } 21.847% { scale: 1.8426 1; } 21.8579% { scale: 1.8435 1; } 21.8689% { scale: 1.8443 1; } 22.2222% { scale: 1.8714 1; } 24.0328% { scale: 1.9935 1; } 24.0437% { scale: 1.9942 1; } 24.0546% { scale: 1.9948 1; } 25.8652% { scale: 2.0909 1.0114; } 26.2186% { scale: 2.1069 1.0162; } 26.2295% { scale: 2.1074 1.0164; } 26.2404% { scale: 2.1079 1.0166; } 27.6867% { scale: 2.1647 1.0456; } 28.4044% { scale: 2.1882 1.0653; } 28.4153% { scale: 2.1885 1.0656; } 28.4262% { scale: 2.1889 1.066; } 29.5082% { scale: 2.2188 1.1025; } 30.5902% { scale: 2.2427 1.1472; } 30.6011% { scale: 2.2429 1.1477; } 30.612% { scale: 2.2431 1.1481; } 31.3297% { scale: 2.256 1.1823; } 32.776% { scale: 2.2758 1.2618; } 32.7869% { scale: 2.2759 1.2625; } 32.7978% { scale: 2.276 1.2632; } 33.1511% { scale: 2.2797 1.2848; } 34.0874% { scale: 2.2876 1.3464; } 34.0984% { scale: 2.2877 1.3472; } 34.1093% { scale: 2.2878 1.3479; } 34.9727% { scale: 2.2929 1.4102; } 35.3989% { scale: 2.2948 1.4428; } 35.4098% { scale: 2.2948 1.4436; } 35.4208% { scale: 2.2948 1.4445; } 36.7104% { scale: 2.2984 1.551; } 36.7213% { scale: 2.2985 1.5519; } 36.7322% { scale: 2.2985 1.5529; } 36.7942% { scale: 2.2986 1.5583; } 38.0219% { scale: 2.2998 1.671; } 38.0328% { scale: 2.2998 1.672; } 38.0437% { scale: 2.2998 1.6731; } 38.6156% { scale: 2.3 1.7292; } 39.3333% { scale: 2.3 1.8028; } 39.3443% { scale: 2.3 1.8039; } 39.3552% { scale: 2.3 1.8051; } 40.4372% { scale: 2.3 1.9229; } 40.6448% { scale: 2.3 1.9464; } 40.6557% { scale: 2.3 1.9476; } 40.6667% { scale: 2.3 1.9489; } 41.5191% { scale: 2.3 2.0487; } 41.5301% { scale: 2.3 2.05; } 41.541% { scale: 2.3 2.05; } 42.2587% { scale: 2.3 2.05; } 44.0801% { scale: 2.3 2.05; } 45.9016% { scale: 2.3 2.05; } 47.7232% { scale: 2.3 2.05; } 49.5446% { scale: 2.3 2.05; } 51.3661% { scale: 2.3 2.05; } 53.1877% { scale: 2.3 2.05; } 55.0091% { scale: 2.3 2.05; } 56.8306% { scale: 2.3 2.05; } 58.6521% { scale: 2.3 2.05; } 60.4736% { scale: 2.3 2.05; } 62.2951% { scale: 2.3 2.05; } 64.1166% { scale: 2.3 2.05; } 65.938% { scale: 2.3 2.05; } 67.7596% { scale: 2.3 2.05; } 69.5811% { scale: 2.3 2.05; } 71.4025% { scale: 2.3 2.05; } 73.224% { scale: 2.3 2.05; } 74.306% { scale: 2.3 2.05; } 74.3169% { scale: 2.3 2.05; } 74.3279% { scale: 2.3 2.05; } 75.0456% { scale: 2.3 2.05; } 76.867% { scale: 2.3 2.05; } 78.6885% { scale: 2.3 2.05; } 80.5101% { scale: 2.3 2.05; } 82.3315% { scale: 2.3 2.05; } 84.153% { scale: 2.3 2.05; } 85.9745% { scale: 2.3 2.05; } 87.796% { scale: 2.3 2.05; } 89.6175% { scale: 2.3 2.05; } 91.439% { scale: 2.3 2.05; } 93.2604% { scale: 2.3 2.05; } 95.082% { scale: 2.3 2.05; } 96.9035% { scale: 2.3 2.05; } 98.7249% { scale: 2.3 2.05; } 99.9891% { scale: 2.3 2.05; } 100% { scale: 1; } }
+@keyframes opening-span-op-wm-row-i-translate-54-d { 0% { translate: 0px 0px; } 39.8671% { translate: -13.493vw 0px; } 99.998% { translate: -13.493vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-translate-54-m { 0% { translate: 0px 0px; } 39.8671% { translate: -1040.421% 0px; } 99.998% { translate: -1040.421% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-scale-54 { 0% { scale: 1; } 0.0111% { scale: 1; } 0.8859% { scale: 1.0001 1; } 2.7317% { scale: 1.0017 1; } 4.5773% { scale: 1.0079 1; } 6.423% { scale: 1.0217 1; } 8.2688% { scale: 1.0464 1; } 10.1144% { scale: 1.0849 1; } 11.9601% { scale: 1.1404 1; } 13.8059% { scale: 1.2159 1; } 15.6515% { scale: 1.3146 1; } 17.4972% { scale: 1.4396 1; } 19.343% { scale: 1.5939 1; } 20.8084% { scale: 1.7319 1; } 20.8195% { scale: 1.7329 1; } 20.8306% { scale: 1.7339 1; } 21.1886% { scale: 1.7652 1; } 23.0233% { scale: 1.9078 1; } 23.0343% { scale: 1.9086 1; } 23.0454% { scale: 1.9094 1; } 24.8801% { scale: 2.0237 1.0114; } 25.2381% { scale: 2.0431 1.0162; } 25.2492% { scale: 2.0437 1.0164; } 25.2602% { scale: 2.0442 1.0166; } 26.7257% { scale: 2.1138 1.0456; } 27.4529% { scale: 2.143 1.0653; } 27.464% { scale: 2.1434 1.0656; } 27.4751% { scale: 2.1438 1.066; } 28.5714% { scale: 2.1817 1.1025; } 29.6678% { scale: 2.2129 1.1472; } 29.6788% { scale: 2.2132 1.1477; } 29.6899% { scale: 2.2135 1.1481; } 30.4172% { scale: 2.2307 1.1823; } 31.8826% { scale: 2.2582 1.2618; } 31.8937% { scale: 2.2584 1.2625; } 31.9048% { scale: 2.2586 1.2632; } 32.2628% { scale: 2.2639 1.2848; } 33.2115% { scale: 2.2758 1.3464; } 33.2226% { scale: 2.2759 1.3472; } 33.2337% { scale: 2.276 1.3479; } 34.1085% { scale: 2.2843 1.4102; } 34.5404% { scale: 2.2876 1.4428; } 34.5515% { scale: 2.2877 1.4436; } 34.5626% { scale: 2.2878 1.4445; } 35.8693% { scale: 2.2948 1.551; } 35.8804% { scale: 2.2948 1.5519; } 35.8915% { scale: 2.2948 1.5529; } 35.9543% { scale: 2.2951 1.5583; } 37.1982% { scale: 2.2984 1.671; } 37.2093% { scale: 2.2985 1.672; } 37.2204% { scale: 2.2985 1.6731; } 37.7999% { scale: 2.2993 1.7292; } 38.5271% { scale: 2.2998 1.8028; } 38.5382% { scale: 2.2998 1.8039; } 38.5493% { scale: 2.2998 1.8051; } 39.6456% { scale: 2.3 1.9229; } 39.856% { scale: 2.3 1.9464; } 39.8671% { scale: 2.3 1.9476; } 39.8782% { scale: 2.3 1.9489; } 40.742% { scale: 2.3 2.0487; } 40.753% { scale: 2.3 2.05; } 40.7641% { scale: 2.3 2.05; } 41.4914% { scale: 2.3 2.05; } 43.337% { scale: 2.3 2.05; } 45.1827% { scale: 2.3 2.05; } 47.0285% { scale: 2.3 2.05; } 48.8741% { scale: 2.3 2.05; } 50.7198% { scale: 2.3 2.05; } 52.5656% { scale: 2.3 2.05; } 54.4112% { scale: 2.3 2.05; } 56.2569% { scale: 2.3 2.05; } 58.1027% { scale: 2.3 2.05; } 59.9483% { scale: 2.3 2.05; } 61.794% { scale: 2.3 2.05; } 63.6398% { scale: 2.3 2.05; } 65.4854% { scale: 2.3 2.05; } 67.3311% { scale: 2.3 2.05; } 69.1769% { scale: 2.3 2.05; } 71.0225% { scale: 2.3 2.05; } 72.8682% { scale: 2.3 2.05; } 73.9646% { scale: 2.3 2.05; } 73.9756% { scale: 2.3 2.05; } 73.9867% { scale: 2.3 2.05; } 74.714% { scale: 2.3 2.05; } 76.5596% { scale: 2.3 2.05; } 78.4053% { scale: 2.3 2.05; } 80.2511% { scale: 2.3 2.05; } 82.0967% { scale: 2.3 2.05; } 83.9424% { scale: 2.3 2.05; } 85.7882% { scale: 2.3 2.05; } 87.6338% { scale: 2.3 2.05; } 89.4795% { scale: 2.3 2.05; } 91.3252% { scale: 2.3 2.05; } 93.1709% { scale: 2.3 2.05; } 95.0166% { scale: 2.3 2.05; } 96.8623% { scale: 2.3 2.05; } 98.708% { scale: 2.3 2.05; } 99.9889% { scale: 2.3 2.05; } 100% { scale: 1; } }
+@keyframes opening-div-op-flood-opacity { 0% { opacity: 0; } 15.748% { opacity: 1; } 99.998% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes opening-div-op-flood-visibility { 0% { visibility: hidden; } 0.002% { visibility: visible; } 15.748% { visibility: visible; } 99.998% { visibility: visible; } 100% { visibility: hidden; } }
+@keyframes opening-flood { 0% { --opening-flood: 0; } 25% { --opening-flood: 0; } 100% { --opening-flood: 1; } }
+#opening .op-flood { clip-path: inset(calc((1 - var(--opening-flood)) * (var(--opening-wm-y) - var(--opening-stage-y))) 0px calc((1 - var(--opening-flood)) * (var(--opening-stage-y) + var(--opening-stage-h) - var(--opening-wm-y) - var(--opening-wm-h)))); }
+@keyframes opening-figure-op-tile-translate { 0% { translate: 0px 70%; } 100% { translate: 0px 0px; } }
+@keyframes opening-figure-op-tile-translate-2 { 0% { translate: 0px 140%; } 100% { translate: 0px 0px; } }
+@keyframes opening-figure-op-tile-translate-3 { 0% { translate: 0px 45%; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-stair-word-translate { 0% { translate: 0px 0px; animation-timing-function: linear(0, 0.0776 2%, 0.1542 4.1%, 0.2259 6.2%, 0.2929 8.3%, 0.3555 10.4%, 0.4165 12.6%, 0.4731 14.8%, 0.5277 17.1%, 0.578 19.4%, 0.626 21.8%, 0.6699 24.2%, 0.7097 26.6%, 0.7473 29.1%, 0.7824 31.7%, 0.8137 34.3%, 0.8425 37%, 0.8669 39.6%, 0.8884 42.2%, 0.9085 45%, 0.9258 47.8%, 0.9409 50.7%, 0.9544 53.8%, 0.9658 57%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 0.9994 84.3%, 1); } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-stair-word-translate-2-d { 0% { translate: -24.6vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-stair-word-translate-2-m { 0% { translate: -168.41px 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-stair-word-translate-3 { 0% { translate: -49.2vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-stair-word-translate-4-d { 0% { translate: -73.8vw 0px; } 4.4% { translate: -61.644vw 0px; } 9.4666% { translate: -49.578vw 0px; } 14.02% { translate: -40.332vw 0px; } 14.5334% { translate: -39.377vw 0px; } 19.6% { translate: -30.838vw 0px; } 24.6666% { translate: -23.769vw 0px; } 29.7334% { translate: -17.991vw 0px; } 34.8% { translate: -13.337vw 0px; } 39.8666% { translate: -9.65vw 0px; } 44.9334% { translate: -6.786vw 0px; } 50% { translate: -4.612vw 0px; } 55.0666% { translate: -3.008vw 0px; } 58.02% { translate: -2.292vw 0px; } 60.1334% { translate: -1.864vw 0px; } 62.02% { translate: -1.536vw 0px; } 65.2% { translate: -1.082vw 0px; } 70.2666% { translate: -0.577vw 0px; } 75.3334% { translate: -0.273vw 0px; } 80.4% { translate: -0.109vw 0px; } 88.02% { translate: -0.015vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-stair-word-translate-4-m { 0% { translate: -47.867vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-m-select-backgroundsize { 0% { background-size: 0% 100%; } 100% { background-size: 100% 100%; } }
+@keyframes opening-span-m-select-color { 0% { color: var(--color-1); } 100% { color: var(--color-2); } }
+@keyframes opening-span-op-wm-row-i-translate-2 { 0% { translate: 0px 0px; } 36.9231% { translate: -54.469% 0px; } 99.998% { translate: -54.469% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-translate-4 { 0% { translate: 0px 0px; } 36.9231% { translate: -320.129% 0px; } 99.998% { translate: -320.129% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-translate-5 { 0% { translate: 0px 0px; } 36.9231% { translate: -93.111% 0px; } 99.998% { translate: -93.111% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-translate-29 { 0% { translate: 0px 0px; } 38.3387% { translate: 680.275% 0px; } 99.998% { translate: 680.275% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-translate-52 { 0% { translate: 0px 0px; } 39.3443% { translate: 414.755% 0px; } 99.998% { translate: 414.755% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-translate-56 { 0% { translate: 0px 0px; } 39.8671% { translate: -177.025% 0px; } 99.998% { translate: -177.025% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-wm-row-i-translate-59 { 0% { translate: 0px 0px; } 39.8671% { translate: -302.611% 0px; } 99.998% { translate: -302.611% 0px; } 100% { translate: 0px 0px; } }
+@keyframes opening-span-op-stair-word-translate-5 { 0% { translate: -164.05px 0px; } 100% { translate: 0px 0px; } }
+@media (min-width: 761px) {
+  #opening .op-title { animation-range: cover 100vh cover 239.3vh; }
+  #opening .op-lead { animation-range: cover 102.8vh cover 239.3vh; }
+  #opening .op-actions { animation-range: cover 105.6vh cover 239.3vh; }
+  #opening .op-bar { animation-range: cover 108.4vh cover 239.3vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(1) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(1) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(1) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(1) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(1) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(1) > i:nth-of-type(-n+2) { animation-name: opening-span-op-wm-row-i-translate-d, opening-span-op-wm-row-i-scale; animation-range: cover 102.8vh cover 239.3vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(2) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(2) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(2) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(2) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(2) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(2) > i:nth-of-type(-n+2) { animation-name: opening-span-op-wm-row-i-translate-8-d, opening-span-op-wm-row-i-scale-8; animation-range: cover 104.48vh cover 239.3vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(3) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(3) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(3) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(3) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(3) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(3) > i:nth-of-type(-n+2) { animation-name: opening-span-op-wm-row-i-translate-17-d, opening-span-op-wm-row-i-scale-17; animation-range: cover 106.16vh cover 239.3vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(4) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(4) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(4) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(4) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(4) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(4) > i:nth-of-type(-n+3) { animation-name: opening-span-op-wm-row-i-translate-26-d, opening-span-op-wm-row-i-scale-26; animation-range: cover 107.84vh cover 239.3vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(5) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(5) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(5) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(5) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(5) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(5) > i:nth-of-type(-n+3) { animation-name: opening-span-op-wm-row-i-translate-35-d, opening-span-op-wm-row-i-scale-35; animation-range: cover 109.52vh cover 239.3vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(6) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(6) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(6) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(6) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(6) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(6) > i:nth-of-type(-n+2) { animation-name: opening-span-op-wm-row-i-translate-45-d, opening-span-op-wm-row-i-scale-45; animation-range: cover 111.2vh cover 239.3vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(7) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(7) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(7) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(7) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(7) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(7) > i:nth-of-type(-n+2) { animation-name: opening-span-op-wm-row-i-translate-54-d, opening-span-op-wm-row-i-scale-54; animation-range: cover 112.88vh cover 239.3vh; }
+  #opening .op-flood { animation-name: opening-div-op-flood-opacity, opening-div-op-flood-visibility, opening-flood; animation-range: cover 150.4vh cover 239.3vh, cover 150.4vh cover 239.3vh, cover 150.4vh cover 206.4vh; }
+  #opening .w2 { animation-name: opening-span-op-stair-word-translate-2-d; }
+  #opening .w3 { animation-name: opening-span-op-stair-word-translate-3; animation-timing-function: var(--ease-power3-out); }
+  #opening .w4 { animation-name: opening-span-op-stair-word-translate-4-d; animation-timing-function: linear; }
+  #opening .w5 { animation-name: opening-span-op-stair-word-translate-2-d; }
+}
+@media (max-width: 760px) {
+  #opening .op-title { animation-range: cover 100vh cover 239.2996vh; }
+  #opening .op-lead { animation-range: cover 102.8vh cover 239.2996vh; }
+  #opening .op-actions { animation-range: cover 105.6vh cover 239.2996vh; }
+  #opening .op-bar { animation-range: cover 108.4vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(1) > i { animation-name: opening-span-op-wm-row-i-translate-m, opening-span-op-wm-row-i-scale; animation-range: cover 102.8vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(1) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(1) > i { animation-name: opening-span-op-wm-row-i-translate-2, opening-span-op-wm-row-i-scale; animation-range: cover 102.8vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(1) > i { animation-name: opening-span-op-wm-row-i-translate-4, opening-span-op-wm-row-i-scale; animation-range: cover 102.8vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(1) > i { animation-name: opening-span-op-wm-row-i-translate-5, opening-span-op-wm-row-i-scale; animation-range: cover 102.8vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(1) > i:nth-of-type(-n+2) { animation-name: opening-span-op-wm-row-i-translate-4, opening-span-op-wm-row-i-scale; animation-range: cover 102.8vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(2) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(2) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(2) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(2) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(2) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(2) > i:nth-of-type(-n+2) { animation-name: opening-span-op-wm-row-i-translate-8-m, opening-span-op-wm-row-i-scale-8; animation-range: cover 104.48vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(3) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(3) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(3) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(3) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(3) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(3) > i:nth-of-type(-n+2) { animation-name: opening-span-op-wm-row-i-translate-17-m, opening-span-op-wm-row-i-scale-17; animation-range: cover 106.16vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(4) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(4) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(4) > i { animation-name: opening-span-op-wm-row-i-translate-26-m, opening-span-op-wm-row-i-scale-26; animation-range: cover 107.84vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(4) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(4) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(4) > i:nth-of-type(-n+3) { animation-name: opening-span-op-wm-row-i-translate-29, opening-span-op-wm-row-i-scale-26; animation-range: cover 107.84vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(5) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(5) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(5) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(5) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(5) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(5) > i:nth-of-type(-n+3) { animation-name: opening-span-op-wm-row-i-translate-35-m, opening-span-op-wm-row-i-scale-35; animation-range: cover 109.52vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(6) > i:nth-of-type(-n+2), #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(6) > i, #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(6) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(6) > i, #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(6) > i:nth-of-type(-n+2) { animation-name: opening-span-op-wm-row-i-translate-45-m, opening-span-op-wm-row-i-scale-45; animation-range: cover 111.2vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(6) > i:nth-of-type(-n+2) { animation-name: opening-span-op-wm-row-i-translate-52, opening-span-op-wm-row-i-scale-45; animation-range: cover 111.2vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(1) > span:nth-of-type(7) > i:nth-of-type(-n+2) { animation-name: opening-span-op-wm-row-i-translate-54-m, opening-span-op-wm-row-i-scale-54; animation-range: cover 112.88vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(2) > span:nth-of-type(7) > i { animation-name: opening-span-op-wm-row-i-translate-56, opening-span-op-wm-row-i-scale-54; animation-range: cover 112.88vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(1) > span:nth-of-type(3) > span:nth-of-type(7) > i { animation-name: opening-span-op-wm-row-i-translate-54-m, opening-span-op-wm-row-i-scale-54; animation-range: cover 112.88vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(1) > span:nth-of-type(7) > i { animation-name: opening-span-op-wm-row-i-translate-56, opening-span-op-wm-row-i-scale-54; animation-range: cover 112.88vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(2) > span:nth-of-type(7) > i { animation-name: opening-span-op-wm-row-i-translate-59, opening-span-op-wm-row-i-scale-54; animation-range: cover 112.88vh cover 239.2996vh; }
+  #opening .op-wm > span:nth-of-type(2) > span:nth-of-type(3) > span:nth-of-type(7) > i:nth-of-type(-n+2) { animation-name: opening-span-op-wm-row-i-translate-54-m, opening-span-op-wm-row-i-scale-54; animation-range: cover 112.88vh cover 239.2996vh; }
+  #opening .op-flood { animation-name: opening-div-op-flood-opacity, opening-div-op-flood-visibility, opening-flood; animation-range: cover 150.3999vh cover 239.2996vh, cover 150.3999vh cover 239.2996vh, cover 150.3999vh cover 206.3997vh; }
+  #opening .w2 { animation-name: opening-span-op-stair-word-translate-2-m; }
+  #opening .w3 { animation-name: opening-span-op-stair-word-translate; animation-timing-function: linear; }
+  #opening .w4 { animation-name: opening-span-op-stair-word-translate-4-m; animation-timing-function: var(--ease-power3-out); }
+  #opening .w5 { animation-name: opening-span-op-stair-word-translate-5; }
+}
+}
 }
 </style>
-<style data-8b-part="scene:diagnosis-scan">
+<style data-8b-part="scene:diagnosis-scan" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --diagnosis-on { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --diagnosis-summed { syntax: '<number>'; inherits: true; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
 @layer scenes {
-  [data-8b-live] #diagnosis { position: relative; }
-  [data-8b-live] #diagnosis .dg-run { position: absolute; top: calc(var(--diagnosis-top, 0px) - var(--nav-h, 56px)); left: 0; width: 1px; height: 110vh; visibility: hidden; pointer-events: none; }
-  [data-8b-live] #diagnosis .dg-row:not(.is-done) .dg-pending { opacity: 1; }
-  [data-8b-live] #diagnosis .dg-row:not(.is-done) .dg-result { opacity: 0; }
-  [data-8b-live] #diagnosis .dg-row.is-scan, [data-8b-live] #diagnosis .dg-row.is-scan .dg-pending { color: var(--color-2); }
-  [data-8b-live] #diagnosis .dg-band { translate: 0 var(--diagnosis-y, 0px); transition: opacity .2s, translate .22s cubic-bezier(0.25, 1, 0.5, 1); }
-  [data-8b-live] #diagnosis .dg-band.is-snap { transition: opacity .2s; }
-  [data-8b-live] #diagnosis .dg-band.is-on { opacity: 1; }
-  [data-8b-live] #diagnosis .dg-sum { transition: opacity .4s, transform .4s; }
-  [data-8b-live] #diagnosis:not(.is-summed) .dg-sum { opacity: 0; transform: translateY(12px); }
+  @keyframes diagnosis-scan { from, to { color: var(--color-2); } }
+  @keyframes diagnosis-reach { from, to { anchor-name: --diagnosis-band; } }
+  @keyframes diagnosis-hide { from, to { opacity: 0; } }
+  @keyframes diagnosis-show { from, to { opacity: 1; } }
+  @keyframes diagnosis-on { from, to { --diagnosis-on: 1; } }
+  @keyframes diagnosis-summed { from, to { --diagnosis-summed: 1; } }
+  #diagnosis { timeline-scope: --diagnosis-run; --diagnosis-from: 30vh; --diagnosis-run: calc(100% - 70vh); }
+  #diagnosis .dg-list { view-timeline: --diagnosis-run block; }
   @media (min-width: 64em) and (min-height: 760px) {
-    [data-8b-live] #diagnosis .dg-inner { position: sticky; top: var(--nav-h, 56px); }
-    [data-8b-live] #diagnosis::after { content: ''; display: block; height: 110vh; }
+    #diagnosis { timeline-scope: none; view-timeline: --diagnosis-run block; --diagnosis-from: calc(100vh + var(--space-2) - var(--nav-h, 56px)); --diagnosis-run: 110vh; }
+    #diagnosis::after { content: ""; display: block; height: 110vh; }
+    #diagnosis .dg-inner { position: sticky; top: var(--nav-h, 56px); }
+    #diagnosis .dg-list { view-timeline: none; }
   }
+  #diagnosis .dg-row { --diagnosis-a: calc(var(--diagnosis-from) + var(--i) / var(--n) * var(--diagnosis-run)); --diagnosis-b: calc(var(--diagnosis-from) + (var(--i) + 1) / var(--n) * var(--diagnosis-run)); }
+  #diagnosis .dg-row, #diagnosis .dg-pending, #diagnosis .dg-result, #diagnosis .dg-listwrap, #diagnosis .dg-board { animation-timeline: --diagnosis-run; animation-timing-function: linear; animation-duration: auto; }
+  #diagnosis .dg-row { animation-name: diagnosis-scan, diagnosis-reach; animation-fill-mode: none, forwards; animation-range: cover var(--diagnosis-a) cover var(--diagnosis-b), cover var(--diagnosis-a) cover calc(var(--diagnosis-a) + 1px); }
+  #diagnosis .dg-pending { opacity: 1; animation-name: diagnosis-scan, diagnosis-hide; animation-fill-mode: none, forwards; animation-range: cover var(--diagnosis-a) cover var(--diagnosis-b), cover var(--diagnosis-b) cover calc(var(--diagnosis-b) + 1px); }
+  #diagnosis .dg-result { opacity: 0; animation-name: diagnosis-show; animation-fill-mode: forwards; animation-range: cover var(--diagnosis-b) cover calc(var(--diagnosis-b) + 1px); }
+  #diagnosis .dg-listwrap { animation-name: diagnosis-on; animation-fill-mode: none; animation-range: cover var(--diagnosis-from) cover calc(var(--diagnosis-from) + var(--diagnosis-run)); }
+  #diagnosis .dg-band { top: anchor(--diagnosis-band top, 0px); opacity: var(--diagnosis-on); transition: opacity .2s, top .22s linear(0, 0.1542 4.1%, 0.2929 8.3%, 0.4165 12.6%, 0.5277 17.1%, 0.626 21.8%, 0.7097 26.6%, 0.7824 31.7%, 0.8425 37%, 0.8884 42.2%, 0.9258 47.8%, 0.9544 53.8%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 1); }
+  #diagnosis .dg-board { animation-name: diagnosis-summed; animation-fill-mode: forwards; animation-range: cover calc(var(--diagnosis-from) + var(--diagnosis-run)) cover calc(var(--diagnosis-from) + var(--diagnosis-run) + 1px); }
+  #diagnosis .dg-sum { opacity: var(--diagnosis-summed); translate: 0 calc((1 - var(--diagnosis-summed)) * 12px); transition: opacity .4s, translate .4s; }
+}
 }
 </style>
-<style data-8b-part="scene:bench-strips">
+<style data-8b-part="scene:bench-strips" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
 @layer scenes {
-[data-8b-live] #bench { timeline-scope: --bench-t1; }
-[data-8b-live] #bench .bn-photo { view-timeline: --bench-t1 block; view-timeline-inset: 0; }
-[data-8b-live] #bench .bn-strips > div:nth-of-type(-n+4) { animation-timeline: --bench-t1; animation-range: cover 0% cover 50%; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
-[data-8b-live] #bench .bn-w1, [data-8b-live] #bench .bn-w2, [data-8b-live] #bench .bn-w3 { animation-timeline: --bench-t1; animation-range: cover 0% cover 21%; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+#bench { timeline-scope: --bench-t1; }
+#bench .bn-photo { view-timeline: --bench-t1 block; view-timeline-inset: 0; }
+#bench .bn-strips > div:nth-of-type(-n+4) { animation-timeline: --bench-t1; animation-range: cover 0% cover 50%; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+#bench .bn-w1, #bench .bn-w2, #bench .bn-w3 { animation-timeline: --bench-t1; animation-range: cover 0% cover 21%; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
 @keyframes bench-div-bn-strip-translate-d { 0% { translate: 0px -26%; } 100% { translate: 0px 0px; } }
 @keyframes bench-div-bn-strip-translate-m { 0% { translate: 0px -15.6%; } 100% { translate: 0px 0px; } }
 @keyframes bench-div-bn-strip-translate-2-d { 0% { translate: 0px 18%; } 100% { translate: 0px 0px; } }
@@ -715,83 +880,103 @@ textarea.m-field__control { min-height: 96px; resize: vertical; }
 @keyframes bench-span-bn-w-translate-2-d { 0% { translate: 9vw 0px; } 100% { translate: 0px 0px; } }
 @keyframes bench-span-bn-w-translate-2-m { 0% { translate: 6vw 0px; } 100% { translate: 0px 0px; } }
 @media (min-width: 768px) {
-  [data-8b-live] #bench .bn-strips > div:nth-of-type(1) { animation-name: bench-div-bn-strip-translate-d; }
-  [data-8b-live] #bench .bn-strips > div:nth-of-type(2) { animation-name: bench-div-bn-strip-translate-2-d; }
-  [data-8b-live] #bench .bn-strips > div:nth-of-type(3) { animation-name: bench-div-bn-strip-translate-3-d; }
-  [data-8b-live] #bench .bn-strips > div:nth-of-type(4) { animation-name: bench-div-bn-strip-translate-4-d; }
-  [data-8b-live] #bench .bn-w1 { animation-name: bench-span-bn-w-translate-d; }
-  [data-8b-live] #bench .bn-w2 { animation-name: bench-span-bn-w-translate-2-d; }
-  [data-8b-live] #bench .bn-w3 { animation-name: bench-span-bn-w-translate-d; }
+  #bench .bn-strips > div:nth-of-type(1) { animation-name: bench-div-bn-strip-translate-d; }
+  #bench .bn-strips > div:nth-of-type(2) { animation-name: bench-div-bn-strip-translate-2-d; }
+  #bench .bn-strips > div:nth-of-type(3) { animation-name: bench-div-bn-strip-translate-3-d; }
+  #bench .bn-strips > div:nth-of-type(4) { animation-name: bench-div-bn-strip-translate-4-d; }
+  #bench .bn-w1 { animation-name: bench-span-bn-w-translate-d; }
+  #bench .bn-w2 { animation-name: bench-span-bn-w-translate-2-d; }
+  #bench .bn-w3 { animation-name: bench-span-bn-w-translate-d; }
 }
 @media (max-width: 767px) {
-  [data-8b-live] #bench .bn-strips > div:nth-of-type(1) { animation-name: bench-div-bn-strip-translate-m; }
-  [data-8b-live] #bench .bn-strips > div:nth-of-type(2) { animation-name: bench-div-bn-strip-translate-2-m; }
-  [data-8b-live] #bench .bn-strips > div:nth-of-type(3) { animation-name: bench-div-bn-strip-translate-3-m; }
-  [data-8b-live] #bench .bn-strips > div:nth-of-type(4) { animation-name: bench-div-bn-strip-translate-4-m; }
-  [data-8b-live] #bench .bn-w1 { animation-name: bench-span-bn-w-translate-m; }
-  [data-8b-live] #bench .bn-w2 { animation-name: bench-span-bn-w-translate-2-m; }
-  [data-8b-live] #bench .bn-w3 { animation-name: bench-span-bn-w-translate-m; }
+  #bench .bn-strips > div:nth-of-type(1) { animation-name: bench-div-bn-strip-translate-m; }
+  #bench .bn-strips > div:nth-of-type(2) { animation-name: bench-div-bn-strip-translate-2-m; }
+  #bench .bn-strips > div:nth-of-type(3) { animation-name: bench-div-bn-strip-translate-3-m; }
+  #bench .bn-strips > div:nth-of-type(4) { animation-name: bench-div-bn-strip-translate-4-m; }
+  #bench .bn-w1 { animation-name: bench-span-bn-w-translate-m; }
+  #bench .bn-w2 { animation-name: bench-span-bn-w-translate-2-m; }
+  #bench .bn-w3 { animation-name: bench-span-bn-w-translate-m; }
+}
 }
 }
 </style>
-<style data-8b-part="scene:refurb-shelf">
+<style data-8b-part="scene:refurb-shelf" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
 @layer scenes {
-  @keyframes refurb-shelf { to { translate: calc(-1 * var(--refurb-run, 0px)) 0; } }
-  [data-8b-live] #refurb { padding-block: 0; view-timeline: --refurb-shelf block; }
-  [data-8b-live] #refurb::after { content: ''; display: block; height: var(--refurb-run, 0px); }
-  [data-8b-live] #refurb .rf-pin { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; height: 100vh; height: 100svh; padding-top: calc(var(--nav-h, 56px) + 8px); padding-bottom: 16px; }
-  [data-8b-live] #refurb .rf-track { display: flex; gap: var(--space-1); width: max-content; align-items: stretch; animation: refurb-shelf linear both; animation-timeline: --refurb-shelf; animation-range: cover 100vh cover calc(100vh + max(1px, var(--refurb-run, 0px))); }
-  [data-8b-live] #refurb .rf-intro { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; width: min(46vw, 600px); padding-right: 4vw; }
-  [data-8b-live] #refurb .rf-item { width: clamp(240px, 23vw, 340px); }
-  [data-8b-live] #refurb .rf-end { width: min(30vw, 380px); padding-left: 3vw; }
-  @media (max-width: 47.99em) {
-    [data-8b-live] #refurb .rf-intro { width: 84vw; padding-right: 0; }
-    [data-8b-live] #refurb .rf-item { width: 70vw; }
-    [data-8b-live] #refurb .rf-photo { aspect-ratio: 1; }
-    [data-8b-live] #refurb .rf-end { width: 76vw; }
-  }
+    #refurb { padding-block: 0; }
+    #refurb .rf-pin { display: flex; flex-direction: column; justify-content: center; height: 100vh; height: 100svh; padding-top: calc(var(--nav-h, 56px) + 8px); padding-bottom: 16px; }
+    #refurb .rf-track { display: flex; gap: var(--space-1); width: max-content; align-items: stretch; }
+    #refurb .rf-intro { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; width: min(46vw, 600px); padding-right: 4vw; }
+    #refurb .rf-item { width: clamp(240px, 23vw, 340px); }
+    #refurb .rf-end { width: min(30vw, 380px); padding-left: 3vw; }
+    @media (max-width: 47.99em) {
+      #refurb .rf-intro { width: 84vw; padding-right: 0; }
+      #refurb .rf-item { width: 70vw; }
+      #refurb .rf-photo { aspect-ratio: 1; }
+      #refurb .rf-end { width: 76vw; }
+    }
 }
-</style>
-<style data-8b-part="scene:fleet-cursor">
 @layer scenes {
-  @keyframes fleet-cursor { from { translate: var(--fleet-x, 0px) 0; } to { translate: calc(var(--fleet-x, 0px) + var(--fleet-w, 0px)) 0; } }
-  [data-8b-live] #fleet .fl-bar { transition: background-color .25s; }
-  [data-8b-live] #fleet .fl-bar:not(.is-past) { background: var(--color-8); }
-  [data-8b-live] #fleet .fl-bar.is-now { background: var(--color-6); }
-  [data-8b-live] #fleet .fl-cursor.is-on { opacity: 1; }
-  [data-8b-live] #fleet .fl-board { view-timeline: --fleet-board block; }
-  [data-8b-live] #fleet .fl-cursor { animation: fleet-cursor linear both; animation-timeline: --fleet-board; animation-range: cover 28vh cover calc(100% - 38vh); }
+#refurb .rf-pin-room { display: block; view-timeline: --refurb-t1 block; view-timeline-inset: 0; }
+#refurb .rf-pin { position: sticky; top: 0%; }
+#refurb .rf-pin-room > .rf-pin-room-space { display: block; height: max(1px, var(--refurb-track-w, 0px) - var(--refurb-pin-cw, 0px) + 2 * var(--space-1)); }
+#refurb .rf-pin { container-type: inline-size; }
+#refurb .rf-track { animation-name: refurb-div-rf-track-translate; animation-timeline: --refurb-t1; animation-timing-function: linear; animation-fill-mode: both; transform: none; animation-range: cover 100vh cover calc(100vh + max(1px, var(--refurb-track-w, 0px) - var(--refurb-pin-cw, 0px) + 2 * var(--space-1))); }
+@keyframes refurb-div-rf-track-translate { 0% { translate: 0px 0px; } 100% { translate: min(0px, 100cqw - 100%) 0px; } }
+}
 }
 </style>
-<style data-8b-part="scene:reviews-read">
+<style data-8b-part="scene:fleet-cursor" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --fleet-p { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --fleet-now { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --fleet-past { syntax: '<number>'; inherits: true; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
 @layer scenes {
-  [data-8b-live] #reviews .rv-quote .w { display: inline-block; }
-  [data-8b-live] #reviews .rv-quote .w.is-sel { color: var(--color-2); }
-  [data-8b-live] #reviews .rv-sel { translate: var(--reviews-x, 0px) var(--reviews-y, 0px); scale: var(--reviews-sx, 1) var(--reviews-sy, 1); transition: translate .2s cubic-bezier(0.25, 1, 0.5, 1), scale .2s cubic-bezier(0.25, 1, 0.5, 1); }
-  [data-8b-live] #reviews .rv-sel.is-snap { transition: none; }
-  [data-8b-live] #reviews .rv-sel.is-on { opacity: 1; }
+  @keyframes fleet-run { from { --fleet-p: 0; } to { --fleet-p: 1; } }
+  @keyframes fleet-on { from, to { opacity: 1; } }
+  @keyframes fleet-now { from, to { --fleet-now: 1; } }
+  @keyframes fleet-past { from, to { --fleet-past: 1; } }
+  #fleet .fl-board { view-timeline: --fleet-run block; --fleet-x0: calc(var(--label) + var(--space-1)); }
+  @media (max-width: 47.99em) { #fleet .fl-board { --fleet-x0: 0px; } }
+  #fleet .fl-cursor, #fleet .fl-win { animation-timeline: --fleet-run; animation-timing-function: linear; animation-duration: auto; }
+  #fleet .fl-cursor { left: calc(var(--fleet-x0) - 1px + var(--fleet-p) * (100% - var(--fleet-x0))); animation-name: fleet-run, fleet-on; animation-fill-mode: both, none; animation-range: cover 28vh cover calc(100% - 38vh); }
+  #fleet .fl-win { --fleet-a: calc(28vh + (var(--a) - 8) / 10 * (100% - 66vh)); --fleet-b: calc(28vh + (var(--b) - 8) / 10 * (100% - 66vh)); animation-name: fleet-now, fleet-past; animation-fill-mode: none, forwards; animation-range: cover var(--fleet-a) cover var(--fleet-b), cover var(--fleet-b) cover calc(var(--fleet-b) + 1px); }
+  #fleet .fl-bar { background: color-mix(in srgb, var(--color-1) calc(var(--fleet-past) * 100%), color-mix(in srgb, var(--color-6) calc(var(--fleet-now) * 100%), var(--color-8))); transition: background-color .25s; }
+}
 }
 </style>
-<style data-8b-part="scene:visit-grow">
+<style data-8b-part="scene:reviews-read" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
 @layer scenes {
-  @keyframes visit-grow { from { translate: var(--visit-x, 0px) var(--visit-y, 0px); scale: var(--visit-s, 1); } }
-  [data-8b-live] #visit .vs-title { view-timeline: --visit-title block; }
-  [data-8b-live] #visit .vs-w { animation: visit-grow linear both; animation-timeline: --visit-title; animation-timing-function: linear(0, 0.0001, 0.0005, 0.0017, 0.004, 0.0078, 0.0135, 0.0214, 0.032, 0.0456, 0.0625, 0.0832, 0.108, 0.1373, 0.1715, 0.2109, 0.256, 0.3071, 0.3645, 0.4287, 0.5, 0.5713, 0.6355, 0.6929, 0.744, 0.7891, 0.8285, 0.8627, 0.892, 0.9168, 0.9375, 0.9544, 0.968, 0.9786, 0.9865, 0.9922, 0.996, 0.9983, 0.9995, 0.9999, 1); }
-  [data-8b-live] #visit .vs-w1 { animation-range: cover 15vh cover 66.7241vh; }
-  [data-8b-live] #visit .vs-w2 { animation-range: cover 19.1379vh cover 70.8621vh; }
-  [data-8b-live] #visit .vs-w3 { animation-range: cover 23.2759vh cover 75vh; }
+  @keyframes reviews-sel { from, to { color: var(--color-2); } }
+  @keyframes reviews-reach { from, to { anchor-name: --reviews-word; } }
+  @keyframes reviews-on { from, to { opacity: 1; } }
+  #reviews .rv-quote { view-timeline: --reviews-read block; anchor-scope: --reviews-word; }
+  #reviews .rv-quote .w { display: inline-block; --reviews-a: calc(28vh + var(--i) / var(--n) * (100% - 64vh)); --reviews-b: calc(28vh + (var(--i) + 1) / var(--n) * (100% - 64vh)); animation-name: reviews-sel, reviews-reach; animation-timeline: --reviews-read; animation-timing-function: linear; animation-duration: auto; animation-fill-mode: none, forwards; animation-range: cover var(--reviews-a) cover var(--reviews-b), cover var(--reviews-a) cover calc(var(--reviews-a) + 1px); }
+  #reviews .rv-sel { top: anchor(--reviews-word top, 0px); left: calc(anchor(--reviews-word left, 0px) - anchor-size(--reviews-word height, 0px) * .08); width: calc(anchor-size(--reviews-word width, 100px) + anchor-size(--reviews-word height, 0px) * .16); height: anchor-size(--reviews-word height, 100px); transition: top .2s, left .2s, width .2s, height .2s; transition-timing-function: linear(0, 0.1542 4.1%, 0.2929 8.3%, 0.4165 12.6%, 0.5277 17.1%, 0.626 21.8%, 0.7097 26.6%, 0.7824 31.7%, 0.8425 37%, 0.8884 42.2%, 0.9258 47.8%, 0.9544 53.8%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 1); animation-name: reviews-on; animation-timeline: --reviews-read; animation-timing-function: linear; animation-duration: auto; animation-fill-mode: none; animation-range: cover 28vh cover calc(100% - 36vh); }
+}
 }
 </style>
-<script data-8b-part="motion-gate">
-if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.supports('animation-timeline: view()')) document.documentElement.setAttribute('data-8b-live', '');
-</script>
+<style data-8b-part="scene:visit-grow" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --visit-p { syntax: '<number>'; inherits: false; initial-value: 1; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+  @keyframes visit-grow { from { --visit-p: 0; } to { --visit-p: 1; } }
+  #visit .vs-title { view-timeline: --visit-t1 block; }
+  #visit .vs-w { --visit-s: calc(14px / 1em); --visit-gap: calc((var(--visit-title-w) - var(--visit-s) * (var(--visit-w1-w) + var(--visit-w2-w) + var(--visit-w3-w))) / 2); animation-name: visit-grow; animation-timeline: --visit-t1; animation-duration: auto; animation-fill-mode: both; animation-timing-function: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); transform: none; scale: calc(1 - (1 - var(--visit-p)) * (1 - var(--visit-s))); translate: calc((1 - var(--visit-p)) * var(--visit-x)) calc((1 - var(--visit-p)) * var(--visit-y)); }
+  #visit .vs-w1 { --visit-x: calc(var(--visit-title-x) - var(--visit-w1-x)); --visit-y: calc(var(--visit-title-y) - var(--visit-w1-y)); animation-range: cover 15vh cover 66.7241vh; }
+  #visit .vs-w2 { --visit-x: calc(var(--visit-title-x) + var(--visit-s) * var(--visit-w1-w) + var(--visit-gap) - var(--visit-w2-x)); --visit-y: calc(var(--visit-title-y) - var(--visit-w2-y)); animation-range: cover 19.1379vh cover 70.8621vh; }
+  #visit .vs-w3 { --visit-x: calc(var(--visit-title-x) + var(--visit-s) * (var(--visit-w1-w) + var(--visit-w2-w)) + 2 * var(--visit-gap) - var(--visit-w3-x)); --visit-y: calc(var(--visit-title-y) - var(--visit-w3-y)); animation-range: cover 23.2759vh cover 75vh; }
+}
+}
+</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Free HTML repair shop website template with scroll animations and no libraries — Reflow","description":"Free HTML repair shop website template with scroll animations and no libraries (GSAP build included), for a phone, laptop or electronics repair business. One HTML file, MIT, with AGENTS.md for Claude Code, Cursor and Codex. By 8B.","url":"https://8b.com/templates/reflow/","codeRepository":"https://github.com/8bsite/repair-shop-website-template","license":"https://opensource.org/licenses/MIT","programmingLanguage":["HTML","CSS","JavaScript"],"isAccessibleForFree":true,"image":"https://8bsite.github.io/repair-shop-website-template/previews/desktop.png","author":{"@type":"Organization","name":"8B","url":"https://8b.com/"}}</script>
 </head>
 <body>
 <a class="skip m-text-3" href="#main">Skip to content</a>
 <!-- navigation: top bar: dash mark and name, opening hours, section links, Book a repair button; phone menu overlay -->
 <header id="navigation" data-8b-section="navigation">
-  <div class="nav__bar">
+  <div class="nav__bar" data-8b-bar="hide" data-8b-bar-after="72px">
     <a class="nav__brand" href="#opening"><span class="nav__mark" aria-hidden="true"><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span></span>Reflow</a>
     <p class="nav__hours m-text-3">Mon–Sat 09:00–19:00 · Walk-ins welcome</p>
     <nav class="nav__links-wrap" aria-label="Main">
@@ -804,11 +989,11 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     </nav>
     <div class="nav__end">
       <a class="m-btn" href="#visit"><span class="m-btn__label">Book a repair</span></a>
-      <button class="nav__toggle m-icon-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu"><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
+      <button class="nav__toggle m-icon-btn" type="button" aria-label="Open menu" popovertarget="nav-menu"><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
     </div>
   </div>
-  <div class="nav__menu m-surface" id="nav-menu" hidden>
-    <button class="nav__menu-close m-icon-btn" type="button" aria-label="Close menu"><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
+  <div class="nav__menu m-surface" id="nav-menu" popover>
+    <button class="nav__menu-close m-icon-btn" type="button" aria-label="Close menu" popovertarget="nav-menu" popovertargetaction="hide" autofocus><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
     <nav aria-label="Menu">
       <ul class="nav__menu-links m-text-4">
         <li><a href="#diagnosis">Diagnosis</a></li>
@@ -828,8 +1013,8 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 <main id="main">
 <!-- opening: two screens: a dash-built wordmark with headline and contact bar, then a staircase statement with three photos (demo: REFLOW, "Most broken things are fixable.") (animation: scene:opening) -->
 <section id="opening" data-8b-section="opening">
-  <div class="op-stage m-surface">
-    <div class="op-wm" aria-hidden="true"><span class="op-wm__half"><span class="op-wm__letter" style="--l:0"><span class="op-wm__row" data-r="0" style="--r:0"><i style="grid-column:1/span 4"></i></span><span class="op-wm__row" data-r="1" style="--r:1"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="2" style="--r:2"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="3" style="--r:3"><i style="grid-column:1/span 4"></i></span><span class="op-wm__row" data-r="4" style="--r:4"><i style="grid-column:1/span 1"></i><i style="grid-column:3/span 1"></i></span><span class="op-wm__row" data-r="5" style="--r:5"><i style="grid-column:1/span 1"></i><i style="grid-column:4/span 1"></i></span><span class="op-wm__row" data-r="6" style="--r:6"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span></span><span class="op-wm__letter" style="--l:1"><span class="op-wm__row" data-r="0" style="--r:0"><i style="grid-column:1/span 5"></i></span><span class="op-wm__row" data-r="1" style="--r:1"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="2" style="--r:2"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="3" style="--r:3"><i style="grid-column:1/span 4"></i></span><span class="op-wm__row" data-r="4" style="--r:4"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="5" style="--r:5"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="6" style="--r:6"><i style="grid-column:1/span 5"></i></span></span><span class="op-wm__letter" style="--l:2"><span class="op-wm__row" data-r="0" style="--r:0"><i style="grid-column:1/span 5"></i></span><span class="op-wm__row" data-r="1" style="--r:1"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="2" style="--r:2"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="3" style="--r:3"><i style="grid-column:1/span 4"></i></span><span class="op-wm__row" data-r="4" style="--r:4"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="5" style="--r:5"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="6" style="--r:6"><i style="grid-column:1/span 1"></i></span></span></span><span class="op-wm__half"><span class="op-wm__letter" style="--l:3"><span class="op-wm__row" data-r="0" style="--r:0"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="1" style="--r:1"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="2" style="--r:2"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="3" style="--r:3"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="4" style="--r:4"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="5" style="--r:5"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="6" style="--r:6"><i style="grid-column:1/span 5"></i></span></span><span class="op-wm__letter" style="--l:4"><span class="op-wm__row" data-r="0" style="--r:0"><i style="grid-column:2/span 3"></i></span><span class="op-wm__row" data-r="1" style="--r:1"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="2" style="--r:2"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="3" style="--r:3"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="4" style="--r:4"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="5" style="--r:5"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="6" style="--r:6"><i style="grid-column:2/span 3"></i></span></span><span class="op-wm__letter" style="--l:5"><span class="op-wm__row" data-r="0" style="--r:0"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="1" style="--r:1"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="2" style="--r:2"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="3" style="--r:3"><i style="grid-column:1/span 1"></i><i style="grid-column:3/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="4" style="--r:4"><i style="grid-column:1/span 1"></i><i style="grid-column:3/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="5" style="--r:5"><i style="grid-column:1/span 2"></i><i style="grid-column:4/span 2"></i></span><span class="op-wm__row" data-r="6" style="--r:6"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span></span></span></div>
+  <div class="op-stage m-surface" data-8b-box="opening-stage@section">
+    <div class="op-wm" aria-hidden="true" data-8b-box="opening-wm@section"><span class="op-wm__half"><span class="op-wm__letter" style="--l:0"><span class="op-wm__row" data-r="0" style="--r:0"><i style="grid-column:1/span 4"></i></span><span class="op-wm__row" data-r="1" style="--r:1"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="2" style="--r:2"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="3" style="--r:3"><i style="grid-column:1/span 4"></i></span><span class="op-wm__row" data-r="4" style="--r:4"><i style="grid-column:1/span 1"></i><i style="grid-column:3/span 1"></i></span><span class="op-wm__row" data-r="5" style="--r:5"><i style="grid-column:1/span 1"></i><i style="grid-column:4/span 1"></i></span><span class="op-wm__row" data-r="6" style="--r:6"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span></span><span class="op-wm__letter" style="--l:1"><span class="op-wm__row" data-r="0" style="--r:0"><i style="grid-column:1/span 5"></i></span><span class="op-wm__row" data-r="1" style="--r:1"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="2" style="--r:2"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="3" style="--r:3"><i style="grid-column:1/span 4"></i></span><span class="op-wm__row" data-r="4" style="--r:4"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="5" style="--r:5"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="6" style="--r:6"><i style="grid-column:1/span 5"></i></span></span><span class="op-wm__letter" style="--l:2"><span class="op-wm__row" data-r="0" style="--r:0"><i style="grid-column:1/span 5"></i></span><span class="op-wm__row" data-r="1" style="--r:1"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="2" style="--r:2"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="3" style="--r:3"><i style="grid-column:1/span 4"></i></span><span class="op-wm__row" data-r="4" style="--r:4"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="5" style="--r:5"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="6" style="--r:6"><i style="grid-column:1/span 1"></i></span></span></span><span class="op-wm__half"><span class="op-wm__letter" style="--l:3"><span class="op-wm__row" data-r="0" style="--r:0"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="1" style="--r:1"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="2" style="--r:2"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="3" style="--r:3"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="4" style="--r:4"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="5" style="--r:5"><i style="grid-column:1/span 1"></i></span><span class="op-wm__row" data-r="6" style="--r:6"><i style="grid-column:1/span 5"></i></span></span><span class="op-wm__letter" style="--l:4"><span class="op-wm__row" data-r="0" style="--r:0"><i style="grid-column:2/span 3"></i></span><span class="op-wm__row" data-r="1" style="--r:1"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="2" style="--r:2"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="3" style="--r:3"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="4" style="--r:4"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="5" style="--r:5"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="6" style="--r:6"><i style="grid-column:2/span 3"></i></span></span><span class="op-wm__letter" style="--l:5"><span class="op-wm__row" data-r="0" style="--r:0"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="1" style="--r:1"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="2" style="--r:2"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="3" style="--r:3"><i style="grid-column:1/span 1"></i><i style="grid-column:3/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="4" style="--r:4"><i style="grid-column:1/span 1"></i><i style="grid-column:3/span 1"></i><i style="grid-column:5/span 1"></i></span><span class="op-wm__row" data-r="5" style="--r:5"><i style="grid-column:1/span 2"></i><i style="grid-column:4/span 2"></i></span><span class="op-wm__row" data-r="6" style="--r:6"><i style="grid-column:1/span 1"></i><i style="grid-column:5/span 1"></i></span></span></span></div>
     <div class="op-copy">
       <h1 class="op-title m-text-4"><span class="sr-only">Reflow: </span>Phone and laptop repair, done at the window while you watch.</h1>
       <p class="op-lead m-text">A free fifteen-minute diagnosis and a fixed price before we pick up a screwdriver. Most screens and batteries are back in your hand within the hour.</p>
@@ -847,7 +1032,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     <div class="op-flood" aria-hidden="true"></div>
   </div>
   <div class="op-second m-surface-2">
-    <p class="m-spread" data-8b-motion="spread" data-8b-split="words">Cracked, drowned, drained, dead or just slow</p>
+    <p class="m-spread" data-8b-motion="spread">Cracked, drowned, drained, dead or just slow</p>
     <div class="op-stair">
       <h2 class="op-stair__title m-text-2"><span class="op-stair__word w1">Most</span> <span class="op-stair__word w2">broken</span> <span class="op-stair__word w3">things</span> <span class="op-stair__word w4">are</span> <span class="op-stair__word w5"><span class="m-select">fixable.</span></span></h2>
       <div class="op-tiles">
@@ -864,7 +1049,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 <!-- diagnosis: service explainer: staircase heading, paragraph and a twelve-row checklist with results and a quote (demo: the free diagnosis) (animation: scene:diagnosis-scan) -->
 <section id="diagnosis" class="m-surface" data-8b-section="diagnosis">
   <div class="dg-inner">
-    <p class="m-spread" data-8b-motion="spread" data-8b-split="words">We say what is wrong before we say what it costs</p>
+    <p class="m-spread" data-8b-motion="spread">We say what is wrong before we say what it costs</p>
     <div class="dg-grid">
       <div class="dg-head">
         <h2 class="dg-title m-text-2"><span class="dg-w">Fifteen</span> <span class="dg-w">minutes,</span> <span class="dg-w">free,</span> <span class="dg-w">out loud.</span></h2>
@@ -874,7 +1059,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         <p class="dg-board__head m-text-3"><span>Check</span><span>Result</span></p>
         <div class="dg-listwrap">
           <div class="dg-band" aria-hidden="true"></div>
-          <ol class="dg-list" data-8b-items=":scope > li">
+          <ol class="dg-list" data-8b-items>
             <li class="dg-row m-text-5"><span class="dg-name">Display and touch</span><span class="dg-state"><span class="dg-pending" aria-hidden="true">Queued</span><span class="dg-result is-fault"><span class="m-dash" aria-hidden="true"></span>Replace glass</span></span></li>
             <li class="dg-row m-text-5"><span class="dg-name">Battery health</span><span class="dg-state"><span class="dg-pending" aria-hidden="true">Queued</span><span class="dg-result is-fault"><span class="m-dash" aria-hidden="true"></span>71%, replace</span></span></li>
             <li class="dg-row m-text-5"><span class="dg-name">Charging port</span><span class="dg-state"><span class="dg-pending" aria-hidden="true">Queued</span><span class="dg-result"><span class="m-dash" aria-hidden="true"></span>Lint, cleaned free</span></span></li>
@@ -896,7 +1081,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 </section>
 <!-- prices: price list table grouped by device, each row with models, a time bar and a price (demo: Price wall) -->
 <section id="prices" class="m-surface-2" data-8b-section="prices">
-  <p class="m-spread" data-8b-motion="spread" data-8b-split="words">The same board hangs behind the counter</p>
+  <p class="m-spread" data-8b-motion="spread">The same board hangs behind the counter</p>
   <div class="pr-head l-grid">
     <h2 class="pr-title m-text-2">Price wall</h2>
     <p class="pr-note m-text">Every price includes the part, the labour, a 12-month warranty and VAT. If the diagnosis finds a cheaper fix, <span class="m-select" data-8b-motion="select">you pay the cheaper price</span>.</p>
@@ -906,7 +1091,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     <thead class="m-text-3">
       <tr><th scope="col">Repair</th><th scope="col">Time at the bench <span class="pr-scale" aria-hidden="true">0–3 h</span></th><th scope="col">From</th></tr>
     </thead>
-    <tbody data-8b-items=":scope > tr:not(.pr-group)" data-8b-motion="dash">
+    <tbody data-8b-items data-8b-motion="dash">
       <tr class="pr-group"><th colspan="3" scope="colgroup" class="m-text-3">Phones</th></tr>
       <tr><th scope="row"><span class="pr-name m-text-5">Screen, glass and display</span><span class="pr-models m-text-3">iPhone 11–16, Pixel 6–9, Galaxy S21–S24</span></th><td><span class="pr-time"><span class="pr-bar m-dash" style="--m:45"></span><span class="m-text-3">45 min</span></span></td><td class="pr-price m-text-5">£89</td></tr>
       <tr><th scope="row"><span class="pr-name m-text-5">Battery</span><span class="pr-models m-text-3">Most phones made since 2018</span></th><td><span class="pr-time"><span class="pr-bar m-dash" style="--m:30"></span><span class="m-text-3">30 min</span></span></td><td class="pr-price m-text-5">£49</td></tr>
@@ -914,7 +1099,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <tr><th scope="row"><span class="pr-name m-text-5">Rear glass</span><span class="pr-models m-text-3">iPhone 12–16</span></th><td><span class="pr-time"><span class="pr-bar m-dash" style="--m:120"></span><span class="m-text-3">2 h</span></span></td><td class="pr-price m-text-5">£69</td></tr>
       <tr><th scope="row"><span class="pr-name m-text-5">Camera lens</span><span class="pr-models m-text-3">All models</span></th><td><span class="pr-time"><span class="pr-bar m-dash" style="--m:20"></span><span class="m-text-3">20 min</span></span></td><td class="pr-price m-text-5">£35</td></tr>
     </tbody>
-    <tbody data-8b-items=":scope > tr:not(.pr-group)" data-8b-motion="dash">
+    <tbody data-8b-items data-8b-motion="dash">
       <tr class="pr-group"><th colspan="3" scope="colgroup" class="m-text-3">Laptops</th></tr>
       <tr><th scope="row"><span class="pr-name m-text-5">Screen</span><span class="pr-models m-text-3">MacBook Air and Pro since 2018, ThinkPad, XPS</span></th><td><span class="pr-time"><span class="pr-bar m-dash" style="--m:180"></span><span class="m-text-3">3 h</span></span></td><td class="pr-price m-text-5">£179</td></tr>
       <tr><th scope="row"><span class="pr-name m-text-5">Battery</span><span class="pr-models m-text-3">Most laptops made since 2016</span></th><td><span class="pr-time"><span class="pr-bar m-dash" style="--m:60"></span><span class="m-text-3">1 h</span></span></td><td class="pr-price m-text-5">£99</td></tr>
@@ -922,7 +1107,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <tr><th scope="row"><span class="pr-name m-text-5">Fan clean and thermal paste</span><span class="pr-models m-text-3">All laptops</span></th><td><span class="pr-time"><span class="pr-bar m-dash" style="--m:60"></span><span class="m-text-3">1 h</span></span></td><td class="pr-price m-text-5">£59</td></tr>
       <tr><th scope="row"><span class="pr-name m-text-5">Charging port or power jack</span><span class="pr-models m-text-3">All laptops</span></th><td><span class="pr-time"><span class="pr-bar m-dash" style="--m:120"></span><span class="m-text-3">2 h</span></span></td><td class="pr-price m-text-5">£79</td></tr>
     </tbody>
-    <tbody data-8b-items=":scope > tr:not(.pr-group)" data-8b-motion="dash">
+    <tbody data-8b-items data-8b-motion="dash">
       <tr class="pr-group"><th colspan="3" scope="colgroup" class="m-text-3">Tablets and consoles</th></tr>
       <tr><th scope="row"><span class="pr-name m-text-5">iPad glass</span><span class="pr-models m-text-3">iPad 7–10, Air, mini</span></th><td><span class="pr-time"><span class="pr-bar m-dash" style="--m:120"></span><span class="m-text-3">2 h</span></span></td><td class="pr-price m-text-5">£79</td></tr>
       <tr><th scope="row"><span class="pr-name m-text-5">Joystick drift</span><span class="pr-models m-text-3">Switch, Switch OLED, Switch Lite</span></th><td><span class="pr-time"><span class="pr-bar m-dash" style="--m:30"></span><span class="m-text-3">30 min</span></span></td><td class="pr-price m-text-5">£35</td></tr>
@@ -933,7 +1118,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 </section>
 <!-- bench: how-we-work block: staircase heading over a wide photo cut into four strips, three columns of text (demo: "Fixed at the window.") (animation: scene:bench-strips) -->
 <section id="bench" class="m-surface" data-8b-section="bench">
-  <p class="m-spread" data-8b-motion="spread" data-8b-split="words">Nothing goes to a back room</p>
+  <p class="m-spread" data-8b-motion="spread">Nothing goes to a back room</p>
   <h2 class="bn-title m-text-2"><span class="bn-w bn-w1">Fixed</span> <span class="bn-w bn-w2">at the</span> <span class="bn-w bn-w3">window.</span></h2>
   <figure class="bn-photo">
     <div class="bn-strips">
@@ -952,7 +1137,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 </section>
 <!-- parts: comparison table of three options with four rows and an example price (demo: Original, Certified, Value parts) -->
 <section id="parts" class="m-surface-2" data-8b-section="parts">
-  <p class="m-spread" data-8b-motion="spread" data-8b-split="words">We always say which part we fitted</p>
+  <p class="m-spread" data-8b-motion="spread">We always say which part we fitted</p>
   <div class="pt-head l-grid">
     <h2 class="pt-title m-text-4">Three grades of part. You choose, and the receipt names the one we fitted.</h2>
     <figure class="pt-photo"><img src="https://images.unsplash.com/photo-1723299256651-814d70520c01?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8M3x8cGhvbmUlMjByZXBhaXJ8ZW58MXwyfHx8MTc5MTM4MjMyNnww&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=570&amp;q=60" alt="A phone's internal parts laid out under blue light" width="1600" height="1600" loading="lazy"></figure>
@@ -962,7 +1147,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     <thead>
       <tr><td></td><th scope="col" class="m-text-4">Original</th><th scope="col" class="m-text-4">Certified</th><th scope="col" class="m-text-4">Value</th></tr>
     </thead>
-    <tbody class="m-text-5" data-8b-items=":scope > tr" data-8b-motion="dash">
+    <tbody class="m-text-5" data-8b-items data-8b-motion="dash">
       <tr><th scope="row" class="m-text-3"><span class="m-dash" aria-hidden="true"></span>Made by</th><td>The phone's maker</td><td>The same panel factories</td><td>A good copy</td></tr>
       <tr><th scope="row" class="m-text-3"><span class="m-dash" aria-hidden="true"></span>Colour and brightness</th><td>Identical</td><td>Within a shade</td><td>Slightly cooler</td></tr>
       <tr><th scope="row" class="m-text-3"><span class="m-dash" aria-hidden="true"></span>Face ID, True Tone, sensors</th><td>All kept</td><td>All kept</td><td>True Tone moved over by us</td></tr>
@@ -973,44 +1158,44 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 </section>
 <!-- refurb: horizontal shelf of numbered products with photo, specs, price and a Reserve link (demo: five refurbished devices) (animation: scene:refurb-shelf) -->
 <section id="refurb" class="m-surface" data-8b-section="refurb">
-  <div class="rf-pin">
-    <p class="m-spread" data-8b-motion="spread" data-8b-split="words">They came in for parts and left whole</p>
-    <div class="rf-track" data-8b-items=":scope > .rf-item">
+  <div class="rf-pin-room"><div class="rf-pin" data-8b-box="refurb-pin@section">
+    <p class="m-spread" data-8b-motion="spread">They came in for parts and left whole</p>
+    <div class="rf-track" data-8b-items data-8b-box="refurb-track@section">
       <div class="rf-intro">
         <h2 class="rf-title m-text-2">Second life</h2>
         <p class="m-text">Devices traded in or left behind, rebuilt at the same bench with a new battery, run through the twelve checks and sold with the same 12-month warranty. Grade A shows no wear; grade B has light marks on the case and a perfect screen.</p>
       </div>
       <article class="rf-item">
         <p class="rf-num m-text-3">(01)</p>
-        <figure class="rf-photo"><img src="https://images.unsplash.com/photo-1589492477829-5e65395b66cc?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8NHx8cmVmdXJiaXNoZWQlMjBzbWFydHBob25lfGVufDF8MXx8fDE3OTEzODIzNDR8MA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=440&amp;q=60" alt="A space grey iPhone 11 Pro standing on a white surface" width="1600" height="2400" loading="lazy"></figure>
+        <figure class="rf-photo"><img src="https://images.unsplash.com/photo-1589492477829-5e65395b66cc?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8NHx8cmVmdXJiaXNoZWQlMjBzbWFydHBob25lfGVufDF8MXx8fDE3OTEzODIzNDR8MA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=570&amp;q=60" alt="A space grey iPhone 11 Pro standing on a white surface" width="1600" height="2400" loading="lazy"></figure>
         <h3 class="rf-name m-text-4">iPhone 11 Pro</h3>
         <p class="rf-spec m-text-3">256 GB · Space grey · Grade A · new battery</p>
         <p class="rf-buy"><span class="rf-price m-text-5">£329</span><a class="m-link m-text-3" href="#visit">Reserve</a></p>
       </article>
       <article class="rf-item">
         <p class="rf-num m-text-3">(02)</p>
-        <figure class="rf-photo"><img src="https://images.unsplash.com/photo-1660945742817-217842d82b55?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8MTN8fHVzZWQlMjBsYXB0b3B8ZW58MXwxfHx8MTc5MTM4MjM0NXww&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=440&amp;q=60" alt="A dark MacBook Air open on a pale grey surface" width="1600" height="2400" loading="lazy"></figure>
+        <figure class="rf-photo"><img src="https://images.unsplash.com/photo-1660945742817-217842d82b55?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8MTN8fHVzZWQlMjBsYXB0b3B8ZW58MXwxfHx8MTc5MTM4MjM0NXww&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=570&amp;q=60" alt="A dark MacBook Air open on a pale grey surface" width="1600" height="2400" loading="lazy"></figure>
         <h3 class="rf-name m-text-4">MacBook Air 13" M2</h3>
         <p class="rf-spec m-text-3">8 GB · 256 GB · Midnight · Grade A</p>
         <p class="rf-buy"><span class="rf-price m-text-5">£749</span><a class="m-link m-text-3" href="#visit">Reserve</a></p>
       </article>
       <article class="rf-item">
         <p class="rf-num m-text-3">(03)</p>
-        <figure class="rf-photo"><img src="https://images.unsplash.com/photo-1650265424401-9d34eecae180?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8NXx8dXNlZCUyMGxhcHRvcHxlbnwxfDF8fHwxNzkxMzgyMzQ1fDA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=440&amp;q=60" alt="A space grey MacBook Pro half open, lit from the side" width="1600" height="2070" loading="lazy"></figure>
+        <figure class="rf-photo"><img src="https://images.unsplash.com/photo-1650265424401-9d34eecae180?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8NXx8dXNlZCUyMGxhcHRvcHxlbnwxfDF8fHwxNzkxMzgyMzQ1fDA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=570&amp;q=60" alt="A space grey MacBook Pro half open, lit from the side" width="1600" height="2070" loading="lazy"></figure>
         <h3 class="rf-name m-text-4">MacBook Pro 16" M1 Pro</h3>
         <p class="rf-spec m-text-3">16 GB · 512 GB · Space grey · Grade B</p>
         <p class="rf-buy"><span class="rf-price m-text-5">£1,190</span><a class="m-link m-text-3" href="#visit">Reserve</a></p>
       </article>
       <article class="rf-item">
         <p class="rf-num m-text-3">(04)</p>
-        <figure class="rf-photo"><img src="https://images.unsplash.com/photo-1779011008933-0ee9d2ab7abc?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8MTB8fHBob25lJTIwYmF0dGVyeSUyMHJlcGxhY2VtZW50fGVufDF8Mnx8fDE3OTEzODIzNDd8MA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=440&amp;q=60" alt="A hand holding a thin white iPhone Air edge-on" width="1600" height="1600" loading="lazy"></figure>
+        <figure class="rf-photo"><img src="https://images.unsplash.com/photo-1779011008933-0ee9d2ab7abc?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8MTB8fHBob25lJTIwYmF0dGVyeSUyMHJlcGxhY2VtZW50fGVufDF8Mnx8fDE3OTEzODIzNDd8MA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=710&amp;q=60" alt="A hand holding a thin white iPhone Air edge-on" width="1600" height="1600" loading="lazy"></figure>
         <h3 class="rf-name m-text-4">iPhone Air</h3>
         <p class="rf-spec m-text-3">256 GB · Cloud white · Grade A</p>
         <p class="rf-buy"><span class="rf-price m-text-5">£699</span><a class="m-link m-text-3" href="#visit">Reserve</a></p>
       </article>
       <article class="rf-item">
         <p class="rf-num m-text-3">(05)</p>
-        <figure class="rf-photo"><img src="https://images.unsplash.com/photo-1651241680016-cc9e407e7dc3?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8Mnx8dXNlZCUyMGxhcHRvcHxlbnwxfDF8fHwxNzkxMzgyMzQ1fDA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=440&amp;q=60" alt="A silver MacBook Pro seen from behind, lid open" width="1600" height="2400" loading="lazy"></figure>
+        <figure class="rf-photo"><img src="https://images.unsplash.com/photo-1651241680016-cc9e407e7dc3?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8Mnx8dXNlZCUyMGxhcHRvcHxlbnwxfDF8fHwxNzkxMzgyMzQ1fDA&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=570&amp;q=60" alt="A silver MacBook Pro seen from behind, lid open" width="1600" height="2400" loading="lazy"></figure>
         <h3 class="rf-name m-text-4">MacBook Pro 14" M2 Pro</h3>
         <p class="rf-spec m-text-3">16 GB · 1 TB · Silver · Grade A</p>
         <p class="rf-buy"><span class="rf-price m-text-5">£1,050</span><a class="m-link m-text-3" href="#visit">Reserve</a></p>
@@ -1020,11 +1205,11 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         <p class="m-text">Ask at the counter or call <a data-8b-placeholder="phone" class="m-link" href="tel:+441610000000">0161 000 0000</a> and we will hold a device for two days.</p>
       </div>
     </div>
-  </div>
+  </div><div class="rf-pin-room-space" aria-hidden="true" hidden></div></div>
 </section>
 <!-- fleet: business offer with a weekly schedule drawn as bars on an hour grid (demo: office and school pickups, Monday to Friday) (animation: scene:fleet-cursor) -->
 <section id="fleet" class="m-surface-2" data-8b-section="fleet">
-  <p class="m-spread" data-8b-motion="spread" data-8b-split="words">One van, five routes, one invoice</p>
+  <p class="m-spread" data-8b-motion="spread">One van, five routes, one invoice</p>
   <div class="fl-head l-grid">
     <h2 class="fl-title m-text-4">For offices and schools: we collect on a weekly route, leave a loan device for every one we take and invoice once a month.</h2>
     <div class="fl-side">
@@ -1034,7 +1219,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   </div>
   <div class="fl-board">
     <div class="fl-axis m-text-3" aria-hidden="true"><span>08</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span></div>
-    <ol class="fl-days" data-8b-items=":scope > li">
+    <ol class="fl-days" data-8b-items>
       <li class="fl-day">
         <p class="fl-label"><span class="m-text-5">Monday</span><span class="m-text-3">Northern Quarter, Ancoats</span></p>
         <p class="fl-track"><span class="fl-win" style="--a:8.5;--b:10"><span class="fl-time m-text-3">08:30–10:00</span><span class="fl-bar"></span></span><span class="fl-win" style="--a:15;--b:16.5"><span class="fl-time m-text-3">15:00–16:30</span><span class="fl-bar"></span></span></p>
@@ -1061,10 +1246,10 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 </section>
 <!-- mailin: how it works: four steps under one dashed line and a button (demo: repair by post) -->
 <section id="mailin" class="m-surface" data-8b-section="mailin">
-  <p class="m-spread" data-8b-motion="spread" data-8b-split="words">Not in Manchester? Post it to the bench</p>
+  <p class="m-spread" data-8b-motion="spread">Not in Manchester? Post it to the bench</p>
   <div class="ml-grid l-grid">
     <h2 class="ml-title m-text-2">Post it.</h2>
-    <ol class="ml-steps" data-8b-items=":scope > li" data-8b-motion="dash">
+    <ol class="ml-steps" data-8b-items data-8b-motion="dash">
       <li class="ml-step"><span class="m-dash" aria-hidden="true"></span><h3 class="m-text-5">Book online</h3><p class="m-text">Tell us the model and the fault. We reply with a price range the same day.</p></li>
       <li class="ml-step"><span class="m-dash" aria-hidden="true"></span><h3 class="m-text-5">Box it</h3><p class="m-text">We send a padded box and a prepaid label. Drop it at any post office.</p></li>
       <li class="ml-step"><span class="m-dash" aria-hidden="true"></span><h3 class="m-text-5">Watch the diagnosis</h3><p class="m-text">A video call from the bench camera. You approve the final price before work starts.</p></li>
@@ -1078,8 +1263,8 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 </section>
 <!-- reviews: three customer quotes in large type, each with name and device (animation: scene:reviews-read) -->
 <section id="reviews" class="m-surface-2" data-8b-section="reviews">
-  <p class="m-spread" data-8b-motion="spread" data-8b-split="words">Said at the counter</p>
-  <ul class="rv-list" data-8b-items=":scope > li">
+  <p class="m-spread" data-8b-motion="spread">Said at the counter</p>
+  <ul class="rv-list" data-8b-items>
     <li class="rv-item">
       <blockquote class="rv-quote m-text-4"><span class="rv-sel" aria-hidden="true"></span><p data-8b-split="words">They showed me the water damage under the magnifier before I paid anything. Fixed in a day, and cheaper than the quote.</p></blockquote>
       <p class="rv-by m-text-3">Priya · Pixel 7 · water damage</p>
@@ -1096,10 +1281,10 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 </section>
 <!-- faq: questions and answers (native <details>) -->
 <section id="faq" class="m-surface" data-8b-section="faq">
-  <p class="m-spread" data-8b-motion="spread" data-8b-split="words">Asked at the counter</p>
+  <p class="m-spread" data-8b-motion="spread">Asked at the counter</p>
   <div class="fq-grid l-grid">
     <h2 class="fq-title m-text-2"><span>Before</span> <span>you</span> <span>ask.</span></h2>
-    <div class="fq-list" data-8b-items=":scope > details">
+    <div class="fq-list" data-8b-items>
       <details class="fq-item"><summary class="m-text-4">Do I need to give you my passcode?</summary><p class="m-text">For screens, batteries, ports and cameras, no: we test those with the phone locked. For board and data work we ask for it on the ticket and delete it from our notes when the job is closed.</p></details>
       <details class="fq-item"><summary class="m-text-4">Will I lose my photos and messages?</summary><p class="m-text">A screen, battery or port repair never touches your storage. Back up anyway if you can; for water and board repairs we tell you the risk before we start.</p></details>
       <details class="fq-item"><summary class="m-text-4">What if you cannot fix it?</summary><p class="m-text">You pay nothing beyond the free diagnosis. If a part has to be ordered just for you, we say so before ordering it.</p></details>
@@ -1111,7 +1296,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 </section>
 <!-- visit: contact and booking: staircase heading, address, hours, phone and email, a photo and a booking form (placeholders) (animation: scene:visit-grow) -->
 <section id="visit" class="m-surface-2" data-8b-section="visit">
-  <h2 class="vs-title m-text-2"><span class="vs-w vs-w1">Come</span> <span class="vs-w vs-w2">to the</span> <span class="vs-w vs-w3">bench.</span></h2>
+  <h2 class="vs-title m-text-2" data-8b-box="visit-title@section"><span class="vs-w vs-w1" data-8b-box="visit-w1@section">Come</span> <span class="vs-w vs-w2" data-8b-box="visit-w2@section">to the</span> <span class="vs-w vs-w3" data-8b-box="visit-w3@section">bench.</span></h2>
   <div class="vs-grid l-grid">
     <div class="vs-info">
       <dl class="vs-facts">
@@ -1122,7 +1307,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       </dl>
       <figure class="vs-photo"><img src="https://images.unsplash.com/photo-1777153184385-cff867582a1c?ixid=M3w0Mzc5fDB8MXxzZWFyY2h8NHx8ZWxlY3Ryb25pY3MlMjB3b3JrYmVuY2h8ZW58MXwwfHx8MTc5MTM4MjM0M3ww&amp;ixlib=rb-4.1.0&amp;auto=format&amp;fit=crop&amp;w=660&amp;q=60" alt="A technician at a crowded workbench soldering a small board, in black and white" width="1600" height="1084" loading="lazy"></figure>
     </div>
-    <form data-8b-placeholder="form" class="vs-form" action="#" novalidate>
+    <form data-8b-placeholder="form" class="vs-form" action="#">
       <p class="vs-form__title m-text-4">Book a slot at the bench</p>
       <label class="m-field"><span class="m-field__label">Your name</span><input class="m-field__control" name="name" type="text" autocomplete="name" required></label>
       <label class="m-field"><span class="m-field__label">Phone or email</span><input class="m-field__control" name="contact" type="text" autocomplete="email" required></label>
@@ -1140,7 +1325,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 </main>
 <!-- footer: dashed rule, one-line description, address, contact and page links, copyright and the Design: 8B credit -->
 <footer id="footer" class="m-surface" data-8b-section="footer">
-  <div class="ft-rule" aria-hidden="true" data-8b-items=":scope > .m-dash" data-8b-motion="dash"><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span></div>
+  <div class="ft-rule" aria-hidden="true" data-8b-motion="dash"><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span></div>
   <div class="ft-grid l-grid">
     <p class="ft-brand m-text-4">Reflow. Phones and laptops, opened in the window and handed back working.</p>
     <div class="ft-col m-text-3">
@@ -1168,109 +1353,81 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     <a class="m-link" href="#opening">Back to top</a>
   </div>
 </footer>
-<script data-8b-part="section-script:navigation">
+<script data-8b-part="8b">
 (() => {
-  const root = document.getElementById('navigation');
-  const bar = root.querySelector('.nav__bar');
-  const menu = root.querySelector('.nav__menu');
-  const toggle = root.querySelector('.nav__toggle');
-  const close = root.querySelector('.nav__menu-close');
-  const setMenu = open => {
-    menu.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-    if (open) { window.motionKit?.wheel?.stop(); close.focus(); } else { window.motionKit?.wheel?.start(); toggle.focus(); }
-  };
-  toggle.addEventListener('click', () => setMenu(true));
-  close.addEventListener('click', () => setMenu(false));
-  menu.addEventListener('click', event => { if (event.target.closest('a')) { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); window.motionKit?.wheel?.start(); } });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) setMenu(false); });
-  let last = scrollY, travel = 0;
-  addEventListener('scroll', () => {
-    const y = scrollY, delta = y - last;
-    last = y;
-    if (Math.sign(delta) !== Math.sign(travel)) travel = 0;
-    travel += delta;
-    if (y < 80 || travel < -24) bar.classList.remove('is-hidden');
-    else if (travel > 24 && !bar.contains(document.activeElement)) bar.classList.add('is-hidden');
-  }, { passive: true });
-  bar.addEventListener('focusin', () => bar.classList.remove('is-hidden'));
-})();
-</script>
-<script data-8b-part="section-script:opening">
-(() => {
-  const section = document.getElementById('opening');
-  const stage = section.querySelector('.op-stage');
-  if (!('IntersectionObserver' in window)) return;
-  new IntersectionObserver(([entry]) => { section.dataset.loop = entry.isIntersecting ? 'on' : 'off'; }).observe(stage);
-})();
-</script>
-<script data-8b-part="section-script:visit">
-(() => {
-  const form = document.querySelector('#visit .vs-form');
-  const status = form.querySelector('.vs-status');
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const name = form.elements.namedItem('name').value.trim();
-    const contact = form.elements.namedItem('contact').value.trim();
-    const ok = Boolean(name && contact);
-    status.textContent = ok ? status.dataset.ok : status.dataset.error;
-    status.classList.toggle('is-error', !ok);
-    if (ok) form.reset();
-  });
-})();
-</script>
-<script data-8b-part="motion-kit">
-(() => {
-const live = document.documentElement.hasAttribute('data-8b-live');
+const root = document.documentElement;
+const live = matchMedia('(prefers-reduced-motion: no-preference)').matches
+&& CSS.supports('animation-timeline: view()') && CSS.supports('order: sibling-index()');
+const ready = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn();
+const sheet = css => { const s = new CSSStyleSheet(); s.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; };
+const guard = (name, fn) => { try { fn(); } catch (error) { console.error(`[8b] ${name} failed`, error); } };
 const measures = new Set();
 let queued = false;
-const run = fn => { try { fn(); } catch (error) { console.error('[motion-kit] measure failed', error); } };
-const remeasure = () => {
-if (queued) return;
-queued = true;
-requestAnimationFrame(() => { queued = false; measures.forEach(run); realign(); });
-};
-const realign = () => document.getAnimations().forEach(animation => {
-if (animation.timeline && animation.timeline !== document.timeline && animation.playState === 'running') { animation.pause(); animation.play(); }
-});
-window.motionKit = {
-live,
-box(element) {
+const measure = fn => { measures.add(fn); guard('measure', fn); };
+const remeasure = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; measures.forEach(fn => guard('measure', fn)); }); };
+const box = element => {
 if (!(element instanceof HTMLElement)) { const r = element.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; }
 let x = 0, y = 0, node = element;
 while (node) { x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent; }
 return { x, y, w: element.offsetWidth, h: element.offsetHeight };
-},
-set(element, vars) { for (const [name, value] of Object.entries(vars)) element.style.setProperty(name, String(value)); },
-measure(fn) { if (!live) return; measures.add(fn); run(fn); },
-scene(id, fn) {
-if (!live) return;
-try { fn(); } catch (error) {
-console.error(`[motion-kit] scene ${id} failed; its section stays static`, error);
-document.querySelector(`style[data-8b-part="scene:${id}"]`)?.setAttribute('media', 'not all');
-}
-}
 };
-if (!live) { window.motionReady = Promise.resolve(); return; }
-const number = () => document.querySelectorAll('[data-8b-items]').forEach(group => {
-let items;
-try { items = [...group.querySelectorAll(group.getAttribute('data-8b-items'))]; } catch { return; }
-items.forEach((item, index) => { item.style.setProperty('--i', index); item.style.setProperty('--n', items.length); });
-});
-number();
-measures.add(number);
-requestAnimationFrame(realign);
+let settled;
+window.motionReady = new Promise(resolve => { settled = resolve; });
+
+ready(() => {
+if (live) guard('copies', () => document.querySelectorAll('[data-8b-copies]').forEach(element => {
+const [count, mode] = element.getAttribute('data-8b-copies').trim().split(/\s+/);
+const n = Math.max(0, parseInt(count, 10) || 0);
+const sources = mode === 'children' ? [...element.children] : [element];
+const clean = copy => {
+copy.removeAttribute('data-8b-copies');
+copy.setAttribute('aria-hidden', 'true');
+copy.setAttribute('inert', '');
+copy.classList.add('is-copy');
+[copy, ...copy.querySelectorAll('[id]')].forEach(node => node.removeAttribute('id'));
+[copy, ...copy.querySelectorAll('[data-8b-box]')].forEach(node => node.removeAttribute('data-8b-box'));
+copy.querySelectorAll('img').forEach(img => { img.alt = ''; img.removeAttribute('fetchpriority'); });
+if (copy.tagName === 'IMG') { copy.alt = ''; copy.removeAttribute('fetchpriority'); }
+};
+sources.forEach(source => { source.style.setProperty('--copy', 0); source.style.setProperty('--copies', n); });
+let anchor = element;
+for (let k = 1; k <= n; k++) {
+const made = sources.map(source => { const copy = source.cloneNode(true); clean(copy); copy.style.setProperty('--copy', k); return copy; });
+if (mode === 'children') element.append(...made);
+else { anchor.after(made[0]); anchor = made[0]; }
+}
+}));
+
 new ResizeObserver(remeasure).observe(document.body);
-document.fonts?.ready.then(remeasure);
+document.fonts.ready.then(remeasure);
 addEventListener('load', remeasure);
-window.motionReady = (document.fonts?.ready ?? Promise.resolve()).then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-})();
-(() => {
-const kit = window.motionKit;
-if (!kit.live || !matchMedia('(pointer: fine)').matches) return;
-let target = scrollY, current = scrollY, last = 0, running = false, paused = false;
+
+guard('box', () => {
+const boxes = [...document.querySelectorAll('[data-8b-box]')];
+measure(() => {
+const writes = [[root, '--doc-h', root.scrollHeight + 'px']], bases = new Map();
+for (const element of boxes) {
+const section = element.closest('[data-8b-section]') || root;
+if (!bases.has(section)) bases.set(section, box(section));
+const own = box(element), base = bases.get(section);
+const values = { x: own.x - base.x, y: own.y - base.y, px: own.x, py: own.y, w: own.w, h: own.h, cw: element.clientWidth, ch: element.clientHeight, sw: element.scrollWidth, sh: element.scrollHeight };
+for (const token of element.getAttribute('data-8b-box').trim().split(/\s+/)) {
+const [name, where] = token.split('@');
+const target = where === 'section' ? section : where === 'html' ? root : element;
+for (const [key, value] of Object.entries(values)) {
+const rounded = Math.round(value * 100) / 100;
+writes.push([target, `--${name}-${key}`, rounded + 'px'], [target, `--${name}-${key}-n`, rounded]);
+}
+}
+}
+for (const [target, name, value] of writes) target.style.setProperty(name, value);
+});
+});
+
+if (live && matchMedia('(pointer: fine)').matches) guard('wheel', () => {
+let target = scrollY, current = scrollY, last = 0, running = false;
 const inner = (node, dy) => {
-for (; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+for (; node && node !== document.body && node !== root; node = node.parentElement) {
 if (!/(auto|scroll)/.test(getComputedStyle(node).overflowY) || node.scrollHeight <= node.clientHeight) continue;
 if (dy > 0 ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0) return true;
 }
@@ -1284,50 +1441,35 @@ scrollTo({ top: current, behavior: 'instant' });
 if (current !== target) requestAnimationFrame(step); else running = false;
 };
 addEventListener('wheel', event => {
-if (paused || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || inner(event.target, event.deltaY)) return;
+if (event.ctrlKey || document.querySelector(':popover-open') || Math.abs(event.deltaX) > Math.abs(event.deltaY) || inner(event.target, event.deltaY)) return;
 event.preventDefault();
 if (!running) target = current = scrollY;
 const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? innerHeight : 1;
-target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + event.deltaY * unit * 0.95));
+target = Math.max(0, Math.min(root.scrollHeight - innerHeight, target + event.deltaY * unit * 0.95));
 if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); }
 }, { passive: false });
-kit.wheel = { stop() { paused = true; }, start() { paused = false; } };
-})();
-(() => {
-const kit = window.motionKit;
-if (!kit.live) return;
-const at = element => {
-const own = /^(\d{1,3}(?:\.\d+)?)%$/.exec((element.getAttribute('data-8b-enter') || '').trim());
-return own && +own[1] <= 100 ? own[1] / 100 : 0.88;
-};
-let pending = [...document.querySelectorAll('[data-8b-motion]')].map(element => ({ element, y: 0, at: at(element) }));
-let queued = false;
-const check = () => {
-queued = false;
-pending = pending.filter(item => {
-if (item.y > scrollY + innerHeight * item.at) return true;
-item.element.classList.add('is-in');
-return false;
 });
+
+if (live) guard('enter', () => {
+const at = element => { const own = parseFloat(element.getAttribute('data-8b-enter')); return own >= 0 && own <= 100 ? own / 100 : 0.88; };
+let pending = [...document.querySelectorAll('[data-8b-motion]')].map(element => ({ element, y: 0, at: at(element), back: /\btoggle\b/.test(element.getAttribute('data-8b-enter')) }));
+let checking = false;
+const check = () => {
+checking = false;
+pending = pending.filter(item => { const out = item.y >= scrollY + innerHeight * item.at; item.element.classList.toggle('is-in', !out); return out || item.back; });
 };
-const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
-kit.measure(() => { pending.forEach(item => { item.y = kit.box(item.element).y; }); queue(); });
+const queue = () => { if (!checking) { checking = true; requestAnimationFrame(check); } };
+measure(() => { pending.forEach(item => { item.y = box(item.element).y; }); queue(); });
 addEventListener('scroll', queue, { passive: true });
-})();
-(() => {
-const kit = window.motionKit;
-if (!kit.live) return;
-const sheet = new CSSStyleSheet();
-sheet.replaceSync('.line{display:block;overflow:clip;padding-block:.12em;margin-block:-.12em}.line:not(:last-child){margin-bottom:0}.line+.line{margin-top:-.24em}.line+.line>.line__in{text-indent:0}:where(h1,h2,h3,h4,h5,h6,p,div,blockquote,figcaption,dd,dt):where([data-8b-split="lines"]:has(>.line)){display:flow-root}.line__in{display:block}.kit-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');
-document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-const sources = new WeakMap(), widths = new WeakMap();
-const graphemes = typeof Intl.Segmenter === 'function'
-? text => [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(part => part.segment)
-: text => [...text];
+});
+
+if (live) guard('split', () => {
+sheet('[data-8b-split=lines]>.line{display:block;overflow:clip;padding-block:.12em;margin-block:-.12em}[data-8b-split=lines]>.line:not(:last-child){margin-bottom:0}[data-8b-split=lines]>.line+.line{margin-top:-.24em}.line+.line>.line__in{text-indent:0}:where(h1,h2,h3,h4,h5,h6,p,div,blockquote,figcaption,dd,dt):where([data-8b-split="lines"]:has(>.line)){display:flow-root}.line__in{display:block}.kit-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');
+const sources = new WeakMap(), widths = new WeakMap(), segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const span = (className, text) => { const element = document.createElement('span'); element.className = className; if (text != null) element.textContent = text; return element; };
 const split = element => {
-const mode = element.getAttribute('data-8b-split');
-if (sources.has(element)) element.innerHTML = sources.get(element); else sources.set(element, element.innerHTML);
+const mode = element.getAttribute('data-8b-split'), again = sources.has(element);
+if (again) element.innerHTML = sources.get(element); else sources.set(element, element.innerHTML);
 const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), texts = [];
 while (walker.nextNode()) texts.push(walker.currentNode);
 let index = 0;
@@ -1339,11 +1481,8 @@ if (/^\s+$/.test(piece)) { fragment.append(piece); continue; }
 const word = span('w');
 if (mode === 'chars') {
 word.setAttribute('aria-hidden', 'true');
-for (const character of graphemes(piece)) { const c = span('c', character); c.style.setProperty('--i', index++); word.append(c); }
-} else {
-word.textContent = piece;
-if (mode === 'words') word.style.setProperty('--i', index++);
-}
+for (const part of segmenter.segment(piece)) { const c = span('c', part.segment); c.style.setProperty('--i', index++); word.append(c); }
+} else { word.textContent = piece; if (mode === 'words') word.style.setProperty('--i', index++); }
 fragment.append(word);
 }
 node.replaceWith(fragment);
@@ -1354,22 +1493,17 @@ const lines = [];
 let top = null;
 for (const child of [...element.childNodes]) {
 const probe = child.nodeType === 1 ? child : null;
-const at = probe ? probe.getBoundingClientRect().top : top;
-if (probe && (top === null || Math.abs(at - top) > 2)) { lines.push([]); top = at; }
+const y = probe ? probe.getBoundingClientRect().top : top;
+if (probe && (top === null || Math.abs(y - top) > 2)) { lines.push([]); top = y; }
 if (!lines.length) lines.push([]);
 lines.at(-1).push(child);
 }
-lines.forEach((nodes, i) => {
-const line = span('line'), inner = span('line__in');
-line.style.setProperty('--i', i);
-nodes[0].before(line);
-inner.append(...nodes);
-line.append(inner);
-});
+lines.forEach((nodes, i) => { const line = span('line'), inner = span('line__in'); line.style.setProperty('--i', i); nodes[0].before(line); inner.append(...nodes); line.append(inner); });
 index = lines.length;
 widths.set(element, element.clientWidth);
 }
 element.style.setProperty('--n', index);
+if (again) element.getAnimations({ subtree: true }).forEach(animation => { if (animation.timeline === document.timeline) try { animation.finish(); } catch {} });
 };
 const pending = [];
 let busy = false;
@@ -1378,201 +1512,67 @@ if (busy) return;
 const element = pending.shift();
 if (!element) return;
 busy = true;
-setTimeout(() => { try { split(element); } catch (error) { console.error('[motion-kit] split failed', error); } busy = false; drain(); }, 0);
+setTimeout(() => { guard('split', () => split(element)); busy = false; drain(); }, 0);
 };
-const near = new IntersectionObserver(entries => entries.forEach(entry => {
-if (!entry.isIntersecting) return;
-near.unobserve(entry.target);
-pending.push(entry.target);
-drain();
-}), { rootMargin: '100% 0px 100% 0px' });
-(document.fonts?.ready ?? Promise.resolve()).then(() => document.querySelectorAll('[data-8b-split]').forEach(element => near.observe(element)));
-kit.measure(() => document.querySelectorAll('[data-8b-split="lines"]').forEach(element => {
-if (sources.has(element) && widths.get(element) !== element.clientWidth) { pending.push(element); drain(); }
-}));
-})();
-(() => {
-if (!window.motionKit.live) return;
-const sheet = new CSSStyleSheet();
-sheet.replaceSync('[data-8b-off],[data-8b-off]::before,[data-8b-off]::after{animation-play-state:paused!important}');
-document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-const watch = new IntersectionObserver(entries => entries.forEach(entry => entry.target.toggleAttribute('data-8b-off', !entry.isIntersecting)));
-const watched = new WeakSet();
-const scan = () => document.getAnimations().forEach(animation => {
+const near = new IntersectionObserver(entries => entries.forEach(entry => { if (!entry.isIntersecting) return; near.unobserve(entry.target); pending.push(entry.target); drain(); }), { rootMargin: '100% 0px' });
+document.fonts.ready.then(() => document.querySelectorAll('[data-8b-split]').forEach(element => near.observe(element)));
+measures.add(() => document.querySelectorAll('[data-8b-split="lines"]').forEach(element => { if (sources.has(element) && widths.get(element) !== element.clientWidth) { pending.push(element); drain(); } }));
+});
+
+if (live) guard('loops', () => {
+sheet('[data-8b-off],[data-8b-off]::before,[data-8b-off]::after{animation-play-state:paused!important}');
+const seen = new Set(), loops = new Map(), started = new Set();
+let looking = false;
+const watch = new IntersectionObserver(entries => {
+entries.forEach(entry => entry.isIntersecting ? seen.add(entry.target) : seen.delete(entry.target));
+loops.forEach((section, element) => element.toggleAttribute('data-8b-off', !seen.has(element) && !seen.has(section)));
+});
+const look = animations => animations.forEach(animation => {
 const element = animation.effect?.target;
-if (!element || watched.has(element) || animation.effect.getTiming().iterations !== Infinity || animation.timeline !== document.timeline) return;
-watched.add(element);
-watch.observe(element);
+if (!element || loops.has(element) || animation.timeline !== document.timeline || animation.effect.getTiming().iterations !== Infinity) return;
+const section = element.closest('[data-8b-section],section,header,footer') || element;
+loops.set(element, section); watch.observe(element); watch.observe(section);
 });
-scan();
-addEventListener('load', scan);
-document.addEventListener('animationstart', scan, true);
-})();
-(() => {
-const kit = window.motionKit;
-kit.track = () => {};
-if (!kit.live) return;
-const named = { top: 0, center: 0.5, bottom: 1 };
-const point = text => text.trim().split(/\s+/).map(word => named[word] ?? parseFloat(word) / 100);
-kit.track = (element, start, end, fn) => {
-const [s0, v0] = point(start), [s1, v1] = point(end);
-let queued = false;
-const run = () => {
-queued = false;
-const box = element.getBoundingClientRect(), vh = innerHeight;
-const d0 = box.top + box.height * s0 - vh * v0, d1 = box.top + box.height * s1 - vh * v1;
-fn(d1 === d0 ? (d0 <= 0 ? 1 : 0) : Math.min(1, Math.max(0, -d0 / (d1 - d0))));
+look(document.getAnimations());
+addEventListener('load', () => look(document.getAnimations()));
+document.addEventListener('animationstart', event => {
+started.add(event.target);
+if (!looking) { looking = true; requestAnimationFrame(() => { looking = false; started.forEach(element => look(element.getAnimations({ subtree: true }))); started.clear(); }); }
+}, true);
+});
+
+document.querySelectorAll('[data-8b-bar~="hide"]').forEach(bar => guard('bar', () => {
+let after = 0, last = scrollY, travel = 0, frame = 0;
+measure(() => {
+const value = (bar.getAttribute('data-8b-bar-after') || '0px').trim();
+if (/h$/.test(value)) after = parseFloat(value) * bar.offsetHeight;
+else if (/px$|^\d/.test(value)) after = parseFloat(value);
+else { const element = document.querySelector(value); after = element ? box(element).y + element.offsetHeight - bar.offsetHeight : 0; }
+});
+const update = () => {
+frame = 0;
+const y = scrollY, dy = y - last;
+last = y;
+if (y <= after || document.querySelector(':popover-open')) { bar.removeAttribute('data-8b-hidden'); travel = 0; return; }
+if (Math.sign(dy) !== Math.sign(travel)) travel = 0;
+travel += dy;
+if (travel > 6) bar.setAttribute('data-8b-hidden', '');
+else if (travel < -6) bar.removeAttribute('data-8b-hidden');
 };
-addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(run); } }, { passive: true });
-kit.measure(run);
-};
+addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+bar.addEventListener('focusin', () => bar.removeAttribute('data-8b-hidden'));
+update();
+}));
+
+document.addEventListener('click', event => {
+const link = event.target.closest?.('a[href]');
+const open = link?.closest(':popover-open');
+if (open) open.hidePopover();
+});
+
+if (live) document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(settled))); else settled();
+});
 })();
-</script>
-<script data-8b-part="scene-script:opening">
-motionKit.scene('opening', () => {
-  const section = document.getElementById('opening');
-  const stage = section.querySelector('.op-stage');
-  const wm = section.querySelector('.op-wm');
-  const second = section.querySelector('.op-second');
-  const words = [...section.querySelectorAll('.op-stair__word')];
-  motionKit.measure(() => {
-    motionKit.set(section, {
-      '--opening-run': second.offsetTop + 'px',
-      '--opening-unit': wm.offsetHeight / 7 + 'px',
-      '--opening-ft': wm.offsetTop + 'px',
-      '--opening-fb': stage.offsetHeight - wm.offsetTop - wm.offsetHeight + 'px'
-    });
-    words.forEach(word => motionKit.set(word, { '--opening-wx': -word.offsetLeft + 'px' }));
-  });
-});
-</script>
-<script data-8b-part="scene-script:diagnosis-scan">
-motionKit.scene('diagnosis-scan', () => {
-  const section = document.getElementById('diagnosis');
-  const list = section.querySelector('.dg-list');
-  const band = section.querySelector('.dg-band');
-  const rows = [...list.children];
-  const n = rows.length;
-  const held = matchMedia('(min-width: 64em) and (min-height: 760px)');
-  const run = document.createElement('div');
-  run.className = 'dg-run';
-  run.setAttribute('aria-hidden', 'true');
-  section.append(run);
-  let tops = [], shown = -1;
-  const update = p => {
-    const pos = Math.min(Math.max(p, 0), 1) * n;
-    const i = Math.min(Math.floor(pos), n - 1);
-    const active = p > 0 && pos < n ? i : -1;
-    if (active >= 0 && active !== shown) {
-      if (shown < 0) band.classList.add('is-snap');
-      motionKit.set(band, { '--diagnosis-y': tops[active] + 'px' });
-      if (shown < 0) { getComputedStyle(band).translate; band.classList.remove('is-snap'); }
-    }
-    shown = active;
-    rows.forEach((row, k) => {
-      row.classList.toggle('is-done', k < Math.floor(pos));
-      row.classList.toggle('is-scan', k === active);
-    });
-    band.classList.toggle('is-on', active >= 0);
-    section.classList.toggle('is-summed', pos >= n);
-  };
-  motionKit.measure(() => {
-    tops = rows.map(row => row.offsetTop);
-    motionKit.set(band, { height: rows[0].offsetHeight + 'px' });
-    motionKit.set(section, { '--diagnosis-top': parseFloat(getComputedStyle(section).paddingTop) + 'px' });
-  });
-  motionKit.track(run, 'top 0%', 'bottom 0%', p => { if (held.matches) update(p); });
-  motionKit.track(list, 'top 70%', 'bottom 40%', p => { if (!held.matches) update(p); });
-});
-</script>
-<script data-8b-part="scene-script:refurb-shelf">
-motionKit.scene('refurb-shelf', () => {
-  const section = document.getElementById('refurb');
-  const pin = section.querySelector('.rf-pin');
-  const track = section.querySelector('.rf-track');
-  motionKit.measure(() => {
-    const style = getComputedStyle(pin);
-    const inner = pin.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    motionKit.set(section, { '--refurb-run': Math.max(0, track.scrollWidth - inner) + 'px' });
-  });
-});
-</script>
-<script data-8b-part="scene-script:fleet-cursor">
-motionKit.scene('fleet-cursor', () => {
-  const section = document.getElementById('fleet');
-  const board = section.querySelector('.fl-board');
-  const cursor = section.querySelector('.fl-cursor');
-  const track = section.querySelector('.fl-track');
-  const bars = [...section.querySelectorAll('.fl-win')].map(win => ({
-    bar: win.querySelector('.fl-bar'), a: parseFloat(win.style.getPropertyValue('--a')), b: parseFloat(win.style.getPropertyValue('--b'))
-  }));
-  motionKit.measure(() => {
-    const outer = board.getBoundingClientRect(), inner = track.getBoundingClientRect();
-    motionKit.set(cursor, { '--fleet-x': inner.left - outer.left - 1 + 'px', '--fleet-w': inner.width + 'px' });
-  });
-  motionKit.track(board, 'top 72%', 'bottom 38%', p => {
-    const hour = 8 + p * 10;
-    cursor.classList.toggle('is-on', p > 0 && p < 1);
-    bars.forEach(({ bar, a, b }) => {
-      bar.classList.toggle('is-past', p >= 1 || hour >= b);
-      bar.classList.toggle('is-now', p > 0 && p < 1 && hour >= a && hour < b);
-    });
-  });
-});
-</script>
-<script data-8b-part="scene-script:reviews-read">
-motionKit.scene('reviews-read', () => {
-  document.querySelectorAll('#reviews .rv-quote').forEach(quote => {
-    const text = quote.querySelector('[data-8b-split]');
-    const box = quote.querySelector('.rv-sel');
-    let words = [], boxes = [], current = -1;
-    const measure = () => {
-      words.forEach(word => word.classList.remove('is-sel'));
-      box.classList.remove('is-on');
-      current = -1;
-      words = [...text.querySelectorAll('.w')];
-      const origin = quote.getBoundingClientRect();
-      boxes = words.map(word => {
-        const r = word.getBoundingClientRect();
-        return { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height };
-      });
-    };
-    const select = i => {
-      if (i === current) return;
-      if (current >= 0) words[current].classList.remove('is-sel');
-      const first = current < 0;
-      current = i;
-      box.classList.toggle('is-on', i >= 0);
-      if (i < 0) return;
-      words[i].classList.add('is-sel');
-      const b = boxes[i], pad = b.h * .08;
-      if (first) box.classList.add('is-snap');
-      motionKit.set(box, { '--reviews-x': b.x - pad + 'px', '--reviews-y': b.y + 'px', '--reviews-sx': (b.w + pad * 2) / 100, '--reviews-sy': b.h / 100 });
-      if (first) { getComputedStyle(box).translate; box.classList.remove('is-snap'); }
-    };
-    motionKit.measure(measure);
-    motionKit.track(quote, 'top 72%', 'bottom 36%', p => {
-      if (!words.length || !words[0].isConnected) measure();
-      select(p > 0 && p < 1 && words.length ? Math.min(words.length - 1, Math.floor(p * words.length)) : -1);
-    });
-  });
-});
-</script>
-<script data-8b-part="scene-script:visit-grow">
-motionKit.scene('visit-grow', () => {
-  const title = document.querySelector('#visit .vs-title');
-  const words = [...title.querySelectorAll('.vs-w')];
-  motionKit.measure(() => {
-    const scale = 14 / parseFloat(getComputedStyle(title).fontSize);
-    const widths = words.map(word => word.offsetWidth * scale);
-    const gap = (title.clientWidth - widths.reduce((sum, w) => sum + w, 0)) / Math.max(1, words.length - 1);
-    let x = 0;
-    words.forEach((word, i) => {
-      motionKit.set(word, { '--visit-x': x - word.offsetLeft + 'px', '--visit-y': -word.offsetTop + 'px', '--visit-s': scale });
-      x += widths[i] + gap;
-    });
-  });
-});
 </script>
 <!-- demo only: link to the template's page on 8b.com -->
 <div style="position:fixed;right:16px;bottom:16px;z-index:2147483647"><a class="m-btn" href="https://8b.com/templates/reflow/" target="_blank" rel="noopener"><span class="m-btn__label">Free 8B template. Get it →</span></a></div>
