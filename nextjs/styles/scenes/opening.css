@@ -1,0 +1,48 @@
+/* scene:opening: from the HTML version's <style data-8b-part="scene:opening"> block */
+@layer template.scenes {
+  @property --opening-hold { syntax: '<number>'; inherits: true; initial-value: 1; }
+  @property --opening-k { syntax: '<number>'; inherits: false; initial-value: 0; }
+  @property --opening-px { syntax: '<number>'; inherits: false; initial-value: 0; }
+  @property --opening-py { syntax: '<number>'; inherits: false; initial-value: 0; }
+  @keyframes opening-hold { to { --opening-hold: 0; } }
+  @keyframes opening-k { to { --opening-k: 1; } }
+  @keyframes opening-px { to { --opening-px: 1; } }
+  @keyframes opening-py { to { --opening-py: 1; } }
+  @keyframes opening-flood { 0% { opacity: 0; visibility: visible; } 15.748%, 100% { opacity: 1; visibility: visible; } }
+  @keyframes opening-flood-open { from { clip-path: inset(var(--opening-ft) 0px var(--opening-fb) 0px); } to { clip-path: inset(0px); } }
+  @keyframes opening-word { from { translate: var(--opening-wx, 0px) 0; } }
+  @keyframes opening-tile { from { translate: 0 var(--opening-ty); } }
+  [data-8b-live] #opening { --opening-run: 140vh; --opening-unit: 0px; --opening-ft: 0px; --opening-fb: 0px; view-timeline: --opening-stage block; animation: opening-hold linear both; animation-timeline: --opening-stage; animation-range: cover calc(100vh + var(--opening-run) * 0.995) cover calc(100vh + var(--opening-run)); }
+  [data-8b-live] #opening :is(.op-title, .op-lead, .op-actions, .op-bar) { animation: opening-k linear both; animation-timeline: --opening-stage; animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333); translate: 0 calc(-12vh * var(--opening-k) * var(--opening-hold)); opacity: calc(1 - var(--opening-k) * var(--opening-hold)); }
+  [data-8b-live] #opening .op-title { animation-range: cover 100vh cover calc(100vh + var(--opening-run) * 0.28); }
+  [data-8b-live] #opening .op-lead { animation-range: cover calc(100vh + var(--opening-run) * 0.02) cover calc(100vh + var(--opening-run) * 0.3); }
+  [data-8b-live] #opening .op-actions { animation-range: cover calc(100vh + var(--opening-run) * 0.04) cover calc(100vh + var(--opening-run) * 0.32); }
+  [data-8b-live] #opening .op-bar { animation-range: cover calc(100vh + var(--opening-run) * 0.06) cover calc(100vh + var(--opening-run) * 0.34); }
+  [data-8b-live] #opening .op-wm__row i {
+    animation: opening-px linear both, opening-py linear both; animation-duration: auto, auto;
+    animation-timeline: --opening-stage, --opening-stage;
+    animation-timing-function: linear(0, 0.0001, 0.0005, 0.0017, 0.004, 0.0078, 0.0135, 0.0214, 0.032, 0.0456, 0.0625, 0.0832, 0.108, 0.1373, 0.1715, 0.2109, 0.256, 0.3071, 0.3645, 0.4287, 0.5, 0.5713, 0.6355, 0.6929, 0.744, 0.7891, 0.8285, 0.8627, 0.892, 0.9168, 0.9375, 0.9544, 0.968, 0.9786, 0.9865, 0.9922, 0.996, 0.9983, 0.9995, 0.9999, 1), cubic-bezier(0.3333, 0, 0.6667, 0.3333);
+    animation-range: cover calc(100vh + var(--opening-run) * (0.02 + 0.012 * var(--r))) cover calc(100vh + var(--opening-run) * (0.38 + 0.012 * var(--r))), cover calc(100vh + var(--opening-run) * 0.3) cover calc(100vh + var(--opening-run) * 0.46);
+    translate: calc((mod(var(--r), 2) * 2 - 1) * var(--opening-unit) * (1.2 + 0.45 * var(--r)) * var(--opening-px) * var(--opening-hold)) 0;
+    scale: calc(1 + 1.3 * var(--opening-px) * var(--opening-hold)) calc(1 + 1.05 * var(--opening-py) * var(--opening-hold));
+  }
+  [data-8b-live] #opening .op-flood {
+    animation: opening-flood linear none, opening-flood-open linear both; animation-duration: auto, auto;
+    animation-timeline: --opening-stage, --opening-stage;
+    animation-timing-function: linear, linear(0, 0, 0.0001, 0.0003, 0.0008, 0.002, 0.004, 0.0075, 0.0128, 0.0205, 0.0313, 0.0458, 0.0648, 0.0893, 0.12, 0.1582, 0.2048, 0.261, 0.3281, 0.4073, 0.5, 0.5927, 0.672, 0.739, 0.7952, 0.8418, 0.88, 0.9107, 0.9352, 0.9542, 0.9688, 0.9795, 0.9872, 0.9925, 0.996, 0.998, 0.9992, 0.9997, 1, 1, 1);
+    animation-range: cover calc(100vh + var(--opening-run) * 0.36) cover calc(100vh + var(--opening-run) * 0.995), cover calc(100vh + var(--opening-run) * 0.46) cover calc(100vh + var(--opening-run) * 0.76);
+  }
+  /* The second screen's timeline lasts 1.52 (the select ends last): a step at t runs at t / 1.52 of its entry. */
+  [data-8b-live] #opening .op-second { view-timeline: --opening-second block; }
+  [data-8b-live] #opening .op-stair__word { animation: opening-word linear both; animation-timeline: --opening-second; animation-timing-function: linear(0, 0.0963, 0.1855, 0.2679, 0.3439, 0.4138, 0.478, 0.5367, 0.5904, 0.6392, 0.6836, 0.7237, 0.7599, 0.7924, 0.8215, 0.8474, 0.8704, 0.8907, 0.9085, 0.924, 0.9375, 0.9491, 0.959, 0.9674, 0.9744, 0.9802, 0.985, 0.9888, 0.9919, 0.9943, 0.9961, 0.9974, 0.9984, 0.9991, 0.9995, 0.9998, 0.9999, 1, 1, 1, 1); }
+  [data-8b-live] #opening .w1 { animation-range: cover 19.7368vh cover 52.6316vh; }
+  [data-8b-live] #opening .w2 { animation-range: cover 24.3421vh cover 57.2368vh; }
+  [data-8b-live] #opening .w3 { animation-range: cover 28.9474vh cover 61.8421vh; }
+  [data-8b-live] #opening .w4 { animation-range: cover 33.5526vh cover 66.4474vh; }
+  [data-8b-live] #opening .w5 { animation-range: cover 38.1579vh cover 71.0526vh; }
+  [data-8b-live] #opening .op-tile { --opening-ty: 80%; animation: opening-tile linear both; animation-timeline: --opening-second; animation-range: cover 13.1579vh cover 62.5vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); }
+  [data-8b-live] #opening .t1 { --opening-ty: 70%; }
+  [data-8b-live] #opening .t2 { --opening-ty: 140%; }
+  [data-8b-live] #opening .t3 { --opening-ty: 45%; }
+  [data-8b-live] #opening .op-stair .m-select { animation: motion-select linear both; animation-timeline: --opening-second; animation-range: cover 53.9474vh cover 100vh; animation-timing-function: linear(0, 0, 0.0001, 0.0003, 0.0008, 0.002, 0.004, 0.0075, 0.0128, 0.0205, 0.0313, 0.0458, 0.0648, 0.0893, 0.12, 0.1582, 0.2048, 0.261, 0.3281, 0.4073, 0.5, 0.5927, 0.672, 0.739, 0.7952, 0.8418, 0.88, 0.9107, 0.9352, 0.9542, 0.9688, 0.9795, 0.9872, 0.9925, 0.996, 0.998, 0.9992, 0.9997, 1, 1, 1); }
+}

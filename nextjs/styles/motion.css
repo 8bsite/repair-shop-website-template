@@ -1,0 +1,21 @@
+/* motion: from the HTML version's <style data-8b-part="motion"> block */
+@layer template.scenes {
+  @property --motion-spread { syntax: '<number>'; inherits: false; initial-value: 0; }
+  @keyframes motion-spread { to { --motion-spread: 1; } }
+  @keyframes motion-dash { from { scale: 0 1; } }
+  @keyframes motion-select { from { background-size: 0% 100%; color: inherit; } }
+  @keyframes motion-spread-line { from, to { display: flex; } }
+  /* spread: until it has played, the line is a row of its split words .4em apart from the left; every word but the last
+     takes an equal share of the free space as it grows, so at 1 the row is the justified line, and the line returns to
+     its own text layout (and line breaks) when the last word is done. */
+  [data-8b-live] [data-8b-motion~="spread"] { flex-wrap: nowrap; column-gap: .4em; }
+  [data-8b-live] [data-8b-motion~="spread"]:not(.is-in) { display: flex; }
+  [data-8b-live] [data-8b-motion~="spread"].is-in { animation: motion-spread-line calc(1.3s + (var(--n, 1) - 1) * 12ms) linear; }
+  [data-8b-live] [data-8b-motion~="spread"] .w:not(:last-child) { flex-grow: calc(var(--motion-spread) / (var(--n) - 1)); }
+  [data-8b-live] [data-8b-motion~="spread"].is-in .w { animation: motion-spread 1.3s cubic-bezier(0.87, 0, 0.13, 1) calc(var(--i, 0) * 12ms) both; }
+  [data-8b-live] [data-8b-motion~="dash"] .m-dash, [data-8b-live] .m-dash[data-8b-motion~="dash"] { transform-origin: 0% 50%; }
+  [data-8b-live] [data-8b-motion~="dash"]:not(.is-in) .m-dash, [data-8b-live] .m-dash[data-8b-motion~="dash"]:not(.is-in) { scale: 0 1; }
+  [data-8b-live] [data-8b-motion~="dash"].is-in .m-dash, [data-8b-live] .m-dash[data-8b-motion~="dash"].is-in { animation: motion-dash .8s cubic-bezier(0.25, 1, 0.5, 1) calc(var(--i, 0) * 50ms) both; }
+  [data-8b-live] [data-8b-motion~="select"]:not(.is-in) { background-size: 0% 100%; color: inherit; }
+  [data-8b-live] [data-8b-motion~="select"].is-in { animation: motion-select .7s cubic-bezier(0.76, 0, 0.24, 1) both; }
+}

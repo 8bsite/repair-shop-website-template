@@ -1,0 +1,16 @@
+/* section:mailin: from the HTML version's <style data-8b-part="section:mailin"> block */
+@layer template.sections {
+  #mailin { padding: var(--space-2) var(--space-1); }
+  #mailin .m-spread { color: var(--color-4); }
+  #mailin .ml-grid { margin-top: clamp(32px, 5vh, 56px); row-gap: 48px; }
+  #mailin .ml-title { grid-column: 1 / -1; color: var(--color-2); }
+  #mailin .ml-steps { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-1); row-gap: 40px; }
+  #mailin .ml-step { display: grid; gap: 14px; align-content: start; }
+  #mailin .ml-step .m-dash { width: 100%; height: 10px; color: var(--color-3); }
+  #mailin .ml-step h3 { color: var(--color-2); }
+  #mailin .ml-step .m-text { max-width: 30ch; color: var(--color-4); }
+  #mailin .ml-cta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+  #mailin .ml-cta .m-text-3 { color: var(--color-4); }
+  @media (max-width: 63.99em) { #mailin .ml-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 47.99em) { #mailin .ml-steps { grid-template-columns: 1fr; } }
+}

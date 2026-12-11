@@ -1,0 +1,17 @@
+/* scene:refurb-shelf: from the HTML version's <style data-8b-part="scene:refurb-shelf"> block */
+@layer template.scenes {
+  @keyframes refurb-shelf { to { translate: calc(-1 * var(--refurb-run, 0px)) 0; } }
+  [data-8b-live] #refurb { padding-block: 0; view-timeline: --refurb-shelf block; }
+  [data-8b-live] #refurb::after { content: ''; display: block; height: var(--refurb-run, 0px); }
+  [data-8b-live] #refurb .rf-pin { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: center; height: 100vh; height: 100svh; padding-top: calc(var(--nav-h, 56px) + 8px); padding-bottom: 16px; }
+  [data-8b-live] #refurb .rf-track { display: flex; gap: var(--space-1); width: max-content; align-items: stretch; animation: refurb-shelf linear both; animation-timeline: --refurb-shelf; animation-range: cover 100vh cover calc(100vh + max(1px, var(--refurb-run, 0px))); }
+  [data-8b-live] #refurb .rf-intro { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; width: min(46vw, 600px); padding-right: 4vw; }
+  [data-8b-live] #refurb .rf-item { width: clamp(240px, 23vw, 340px); }
+  [data-8b-live] #refurb .rf-end { width: min(30vw, 380px); padding-left: 3vw; }
+  @media (max-width: 47.99em) {
+    [data-8b-live] #refurb .rf-intro { width: 84vw; padding-right: 0; }
+    [data-8b-live] #refurb .rf-item { width: 70vw; }
+    [data-8b-live] #refurb .rf-photo { aspect-ratio: 1; }
+    [data-8b-live] #refurb .rf-end { width: 76vw; }
+  }
+}

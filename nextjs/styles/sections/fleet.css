@@ -1,0 +1,29 @@
+/* section:fleet: from the HTML version's <style data-8b-part="section:fleet"> block */
+@layer template.sections {
+  #fleet { padding: var(--space-2) var(--space-1); }
+  #fleet .m-spread { color: var(--color-5); }
+  #fleet .fl-head { margin-top: clamp(32px, 5vh, 56px); row-gap: 28px; align-items: end; }
+  #fleet .fl-title { grid-column: 1 / span 3; max-width: 26ch; }
+  #fleet .fl-side { grid-column: 4; display: grid; gap: 20px; justify-items: start; }
+  #fleet .fl-side .m-text { color: var(--color-5); }
+  #fleet .fl-board { --label: 24%; position: relative; margin-top: clamp(48px, 7vw, 96px); }
+  #fleet .fl-axis { display: flex; justify-content: space-between; margin-left: calc(var(--label) + var(--space-1)); padding-bottom: 10px; border-bottom: 1px solid var(--color-1); color: var(--color-5); }
+  #fleet .fl-day { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); column-gap: var(--space-1); align-items: end; padding: 18px 0; border-bottom: 1px solid var(--color-8); }
+  #fleet .fl-label { display: grid; gap: 4px; }
+  #fleet .fl-label .m-text-3 { color: var(--color-5); }
+  #fleet .fl-track { position: relative; height: 44px; }
+  #fleet .fl-win { position: absolute; inset: 0 auto 0 calc((var(--a) - 8) / 10 * 100%); width: calc((var(--b) - var(--a)) / 10 * 100%); }
+  #fleet .fl-bar { position: absolute; inset: auto 0 4px; height: 12px; border-radius: var(--radius-1); background: var(--color-1); }
+  #fleet .fl-time { position: absolute; left: 0; bottom: 18px; white-space: nowrap; color: var(--color-1); }
+  #fleet .fl-cursor { position: absolute; top: 0; bottom: 0; left: 0; width: 3px; border-radius: var(--radius-1); background: var(--color-6); opacity: 0; pointer-events: none; }
+  @media (max-width: 63.99em) {
+    #fleet .fl-title, #fleet .fl-side { grid-column: 1 / -1; }
+  }
+  @media (max-width: 47.99em) {
+    #fleet .fl-board { --label: 0px; }
+    #fleet .fl-axis { margin-left: 0; }
+    #fleet .fl-day { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+    #fleet .fl-label { grid-template-columns: auto 1fr; align-items: baseline; gap: 10px; }
+    #fleet .fl-time { font-size: 11px; letter-spacing: 0; }
+  }
+}

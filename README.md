@@ -66,7 +66,7 @@ No agent? Click **[Use this template](https://github.com/new?template_name=repai
 It covers both. The price wall has three groups: five phone repairs, five laptop repairs and three for tablets and consoles. The twelve diagnosis checks lean towards phones, with Face ID and Cameras and flash among them, so a laptop-only shop should rename a few. The demo prices are in pounds with VAT included, so change the currency and the tax wording too.
 
 **How do I change the prices and bench times?**  
-Edit the cells of the HTML table in the prices section. Each dash bar takes its length from a --m value in minutes, where 180 is the full three hour scale, so change --m together with the printed time. Rows can be added or removed freely. The note under the table about water damage and data recovery is plain text.
+Edit the cells of the HTML table in the prices section. Each dash bar takes its length from a --m value in minutes, where 180 is the full three hour scale, so change --m together with the printed time. Rows can be added or removed freely. The note under the table about water damage and data recovery is plain text. The Next.js build reads the workshop palette from DESIGN.md as one [Tailwind design token](https://8b.com/templates/tailwind-design-system/) per colour and keeps the raw values in tokens.css.
 
 **Does the booking form send anything?**  
 No, not yet. Pressing Book a slot only runs a check on the name and contact fields, then prints the thank-you or the error text next to the button; no request leaves the page. To receive bookings, connect Formspree or Netlify Forms, or delete the form with its script and keep the email link. Rewrite the promised confirmation within the hour as well.
@@ -79,6 +79,15 @@ It fits where a visible price list and a bench customers can watch decide the sa
 
 - Replace what is marked `data-8b-placeholder` (social preview image, favicon, phone, email, form) and the invented demo facts; [AGENTS.md](AGENTS.md) lists them.
 - The form sends nothing yet: connect it to Formspree or Netlify Forms, or remove it.
+
+## Next.js version
+
+The same page as a Next.js 16 project (React 19, TypeScript, Tailwind CSS v4 set up, static export) is in [`nextjs/`](nextjs/), with its own README.md and AGENTS.md:
+
+```bash
+npx degit 8bsite/repair-shop-website-template/nextjs my-site
+cd my-site && npm install && npm run dev
+```
 
 ## Tech
 

@@ -1,0 +1,27 @@
+/* section:parts: from the HTML version's <style data-8b-part="section:parts"> block */
+@layer template.sections {
+  #parts { padding: var(--space-2) var(--space-1); }
+  #parts .m-spread { color: var(--color-5); }
+  #parts .pt-head { margin-top: clamp(32px, 5vh, 56px); row-gap: 32px; align-items: end; }
+  #parts .pt-title { grid-column: 1 / span 2; max-width: 19ch; }
+  #parts .pt-photo { grid-column: 4; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-2); background: var(--color-8); }
+  #parts .pt-photo img { width: 100%; height: 100%; object-fit: cover; }
+  #parts .pt-sheet { width: 100%; margin-top: clamp(40px, 6vw, 80px); border-collapse: collapse; table-layout: fixed; }
+  #parts .pt-sheet thead th, #parts .pt-sheet thead td { padding: 0 12px 16px 0; border-bottom: 1px solid var(--color-1); text-align: left; font-weight: 400; vertical-align: bottom; }
+  #parts .pt-sheet thead td { width: 25%; }
+  #parts .pt-sheet tbody tr { border-bottom: 1px solid var(--color-8); }
+  #parts .pt-sheet tbody th { padding: 16px 12px 16px 0; text-align: left; font-weight: inherit; vertical-align: top; color: var(--color-5); }
+  #parts .pt-sheet tbody th .m-dash { width: 1.8em; margin-right: 10px; color: var(--color-1); }
+  #parts .pt-sheet td { padding: 16px 12px 16px 0; vertical-align: top; }
+  #parts .pt-sheet tbody tr:last-child td { font-size: 22px; }
+  @media (max-width: 47.99em) {
+    #parts .pt-title, #parts .pt-photo { grid-column: 1 / -1; }
+    #parts .pt-photo { aspect-ratio: 16 / 10; }
+    #parts .pt-sheet thead td { width: 28%; }
+    #parts .pt-sheet thead th { font-size: 18px; }
+    #parts .pt-sheet tbody { font-size: 14px; }
+    #parts .pt-sheet tbody th { font-size: 11px; }
+    #parts .pt-sheet tbody th .m-dash { display: none; }
+    #parts .pt-sheet tbody tr:last-child td { font-size: 17px; }
+  }
+}

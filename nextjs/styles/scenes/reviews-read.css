@@ -1,0 +1,8 @@
+/* scene:reviews-read: from the HTML version's <style data-8b-part="scene:reviews-read"> block */
+@layer template.scenes {
+  [data-8b-live] #reviews .rv-quote .w { display: inline-block; }
+  [data-8b-live] #reviews .rv-quote .w.is-sel { color: var(--color-2); }
+  [data-8b-live] #reviews .rv-sel { translate: var(--reviews-x, 0px) var(--reviews-y, 0px); scale: var(--reviews-sx, 1) var(--reviews-sy, 1); transition: translate .2s cubic-bezier(0.25, 1, 0.5, 1), scale .2s cubic-bezier(0.25, 1, 0.5, 1); }
+  [data-8b-live] #reviews .rv-sel.is-snap { transition: none; }
+  [data-8b-live] #reviews .rv-sel.is-on { opacity: 1; }
+}

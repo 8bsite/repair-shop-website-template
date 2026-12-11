@@ -1,0 +1,29 @@
+/* section:navigation: from the HTML version's <style data-8b-part="section:navigation"> block */
+@layer template.sections {
+  #navigation .nav__bar { position: fixed; inset: 0 0 auto; z-index: 20; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-1); align-items: center; height: 56px; padding: 0 var(--space-1); background: var(--color-1); color: var(--color-3); transition: transform .45s cubic-bezier(.7, 0, .2, 1); }
+  #navigation .nav__bar.is-hidden { transform: translateY(-100%); }
+  #navigation .nav__brand { display: inline-flex; align-items: center; gap: 10px; justify-self: start; font-family: var(--font-2); font-size: 15px; font-weight: 500; font-stretch: 75%; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+  #navigation .nav__mark { display: inline-flex; gap: 3px; align-items: center; }
+  #navigation .nav__mark .m-dash { height: 6px; min-width: 0; width: 7px; }
+  #navigation .nav__mark .m-dash:nth-child(2) { width: 16px; }
+  #navigation .nav__hours { color: var(--color-4); }
+  #navigation .nav__links { display: flex; gap: clamp(14px, 1.8vw, 28px); justify-content: flex-end; }
+  #navigation .nav__links .m-link { font-family: var(--font-2); font-size: 14px; font-weight: 500; font-stretch: 75%; letter-spacing: .04em; text-transform: uppercase; background-size: 0 1px; }
+  @media (hover: hover) { #navigation .nav__links .m-link:hover { background-size: 100% 1px; } }
+  #navigation .nav__links .m-link:focus-visible { background-size: 100% 1px; }
+  #navigation .nav__end { display: flex; gap: 12px; align-items: center; justify-content: flex-end; }
+  #navigation .nav__links-wrap { grid-column: 3; }
+  #navigation .nav__toggle { display: none; }
+  #navigation .nav__menu { position: fixed; inset: 0; z-index: 30; display: grid; align-content: space-between; gap: 32px; padding: 76px var(--space-1) 28px; overflow-y: auto; }
+  #navigation .nav__menu[hidden] { display: none; }
+  #navigation .nav__menu-links { display: grid; gap: 4px; }
+  #navigation .nav__menu-links a { font-size: clamp(40px, 12vw, 64px); text-decoration: none; }
+  #navigation .nav__menu-close { position: absolute; top: 4px; right: var(--space-1); }
+  #navigation .nav__menu-meta { display: grid; gap: 8px; color: var(--color-4); }
+  @media (max-width: 63.99em) {
+    #navigation .nav__bar { grid-template-columns: 1fr auto; }
+    #navigation .nav__hours, #navigation .nav__links-wrap { display: none; }
+    #navigation .nav__toggle { display: inline-grid; }
+  }
+  @media (max-width: 26em) { #navigation .nav__end .m-btn { display: none; } }
+}

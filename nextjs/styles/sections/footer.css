@@ -1,0 +1,15 @@
+/* section:footer: from the HTML version's <style data-8b-part="section:footer"> block */
+@layer template.sections {
+  #footer { padding: clamp(64px, 9vw, 120px) var(--space-1) 20px; }
+  #footer .ft-rule { display: flex; gap: 10px; margin-bottom: clamp(40px, 6vw, 72px); color: var(--color-4); }
+  #footer .ft-rule .m-dash { height: 8px; flex: 1 1 0; }
+  #footer .ft-rule .m-dash:nth-child(3n + 2) { flex-grow: 2.6; }
+  #footer .ft-rule .m-dash:nth-child(4n) { flex-grow: .5; }
+  #footer .ft-grid { row-gap: 36px; }
+  #footer .ft-brand { grid-column: 1 / span 2; max-width: 22ch; color: var(--color-2); }
+  #footer .ft-col { display: grid; align-content: start; gap: 8px; }
+  #footer .ft-col h2 { color: var(--color-4); margin-bottom: 4px; }
+  #footer .ft-col a { width: fit-content; }
+  #footer .ft-legal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-top: clamp(48px, 7vw, 96px); padding-top: 16px; border-top: 1px solid var(--color-7); color: var(--color-4); }
+  @media (max-width: 47.99em) { #footer .ft-brand { grid-column: 1 / -1; } }
+}

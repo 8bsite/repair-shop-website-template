@@ -1,0 +1,37 @@
+/* scene:bench-strips: from the HTML version's <style data-8b-part="scene:bench-strips"> block */
+@layer template.scenes {
+[data-8b-live] #bench { timeline-scope: --bench-t1; }
+[data-8b-live] #bench .bn-photo { view-timeline: --bench-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #bench .bn-strips > div:nth-of-type(-n+4) { animation-timeline: --bench-t1; animation-range: cover 0% cover 50%; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+[data-8b-live] #bench .bn-w1, [data-8b-live] #bench .bn-w2, [data-8b-live] #bench .bn-w3 { animation-timeline: --bench-t1; animation-range: cover 0% cover 21%; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+@keyframes bench-div-bn-strip-translate-d { 0% { translate: 0px -26%; } 100% { translate: 0px 0px; } }
+@keyframes bench-div-bn-strip-translate-m { 0% { translate: 0px -15.6%; } 100% { translate: 0px 0px; } }
+@keyframes bench-div-bn-strip-translate-2-d { 0% { translate: 0px 18%; } 100% { translate: 0px 0px; } }
+@keyframes bench-div-bn-strip-translate-2-m { 0% { translate: 0px 10.8%; } 100% { translate: 0px 0px; } }
+@keyframes bench-div-bn-strip-translate-3-d { 0% { translate: 0px -12%; } 100% { translate: 0px 0px; } }
+@keyframes bench-div-bn-strip-translate-3-m { 0% { translate: 0px -7.2%; } 100% { translate: 0px 0px; } }
+@keyframes bench-div-bn-strip-translate-4-d { 0% { translate: 0px 32%; } 100% { translate: 0px 0px; } }
+@keyframes bench-div-bn-strip-translate-4-m { 0% { translate: 0px 19.2%; } 100% { translate: 0px 0px; } }
+@keyframes bench-span-bn-w-translate-d { 0% { translate: -9vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes bench-span-bn-w-translate-m { 0% { translate: -6vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes bench-span-bn-w-translate-2-d { 0% { translate: 9vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes bench-span-bn-w-translate-2-m { 0% { translate: 6vw 0px; } 100% { translate: 0px 0px; } }
+@media (min-width: 768px) {
+  [data-8b-live] #bench .bn-strips > div:nth-of-type(1) { animation-name: bench-div-bn-strip-translate-d; }
+  [data-8b-live] #bench .bn-strips > div:nth-of-type(2) { animation-name: bench-div-bn-strip-translate-2-d; }
+  [data-8b-live] #bench .bn-strips > div:nth-of-type(3) { animation-name: bench-div-bn-strip-translate-3-d; }
+  [data-8b-live] #bench .bn-strips > div:nth-of-type(4) { animation-name: bench-div-bn-strip-translate-4-d; }
+  [data-8b-live] #bench .bn-w1 { animation-name: bench-span-bn-w-translate-d; }
+  [data-8b-live] #bench .bn-w2 { animation-name: bench-span-bn-w-translate-2-d; }
+  [data-8b-live] #bench .bn-w3 { animation-name: bench-span-bn-w-translate-d; }
+}
+@media (max-width: 767px) {
+  [data-8b-live] #bench .bn-strips > div:nth-of-type(1) { animation-name: bench-div-bn-strip-translate-m; }
+  [data-8b-live] #bench .bn-strips > div:nth-of-type(2) { animation-name: bench-div-bn-strip-translate-2-m; }
+  [data-8b-live] #bench .bn-strips > div:nth-of-type(3) { animation-name: bench-div-bn-strip-translate-3-m; }
+  [data-8b-live] #bench .bn-strips > div:nth-of-type(4) { animation-name: bench-div-bn-strip-translate-4-m; }
+  [data-8b-live] #bench .bn-w1 { animation-name: bench-span-bn-w-translate-m; }
+  [data-8b-live] #bench .bn-w2 { animation-name: bench-span-bn-w-translate-2-m; }
+  [data-8b-live] #bench .bn-w3 { animation-name: bench-span-bn-w-translate-m; }
+}
+}

@@ -1,0 +1,16 @@
+/* section:reviews: from the HTML version's <style data-8b-part="section:reviews"> block */
+@layer template.sections {
+  #reviews { padding: var(--space-2) var(--space-1); }
+  #reviews .m-spread { color: var(--color-5); }
+  #reviews .rv-list { display: grid; gap: clamp(64px, 9vw, 128px); margin-top: clamp(40px, 6vw, 80px); }
+  #reviews .rv-item { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-1); row-gap: 20px; }
+  #reviews .rv-quote { position: relative; grid-column: 1 / span 3; font-size: clamp(28px, 4.1vw, 58px); line-height: 1.06; }
+  #reviews .rv-quote p { position: relative; z-index: 1; }
+  #reviews .rv-by { grid-column: 1 / span 3; color: var(--color-5); }
+  #reviews .rv-item:nth-child(2) .rv-quote, #reviews .rv-item:nth-child(2) .rv-by { grid-column: 2 / span 3; }
+  #reviews .rv-sel { position: absolute; top: 0; left: 0; z-index: 0; width: 100px; height: 100px; background: var(--color-6); transform-origin: 0 0; opacity: 0; pointer-events: none; }
+  @media (max-width: 47.99em) {
+    #reviews .rv-item { grid-template-columns: 1fr; }
+    #reviews .rv-quote, #reviews .rv-by, #reviews .rv-item:nth-child(2) .rv-quote, #reviews .rv-item:nth-child(2) .rv-by { grid-column: 1; }
+  }
+}

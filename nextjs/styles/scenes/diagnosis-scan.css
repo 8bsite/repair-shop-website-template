@@ -1,0 +1,17 @@
+/* scene:diagnosis-scan: from the HTML version's <style data-8b-part="scene:diagnosis-scan"> block */
+@layer template.scenes {
+  [data-8b-live] #diagnosis { position: relative; }
+  [data-8b-live] #diagnosis .dg-run { position: absolute; top: calc(var(--diagnosis-top, 0px) - var(--nav-h, 56px)); left: 0; width: 1px; height: 110vh; visibility: hidden; pointer-events: none; }
+  [data-8b-live] #diagnosis .dg-row:not(.is-done) .dg-pending { opacity: 1; }
+  [data-8b-live] #diagnosis .dg-row:not(.is-done) .dg-result { opacity: 0; }
+  [data-8b-live] #diagnosis .dg-row.is-scan, [data-8b-live] #diagnosis .dg-row.is-scan .dg-pending { color: var(--color-2); }
+  [data-8b-live] #diagnosis .dg-band { translate: 0 var(--diagnosis-y, 0px); transition: opacity .2s, translate .22s cubic-bezier(0.25, 1, 0.5, 1); }
+  [data-8b-live] #diagnosis .dg-band.is-snap { transition: opacity .2s; }
+  [data-8b-live] #diagnosis .dg-band.is-on { opacity: 1; }
+  [data-8b-live] #diagnosis .dg-sum { transition: opacity .4s, transform .4s; }
+  [data-8b-live] #diagnosis:not(.is-summed) .dg-sum { opacity: 0; transform: translateY(12px); }
+  @media (min-width: 64em) and (min-height: 760px) {
+    [data-8b-live] #diagnosis .dg-inner { position: sticky; top: var(--nav-h, 56px); }
+    [data-8b-live] #diagnosis::after { content: ''; display: block; height: 110vh; }
+  }
+}

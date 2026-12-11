@@ -1,0 +1,32 @@
+/* section:bench: from the HTML version's <style data-8b-part="section:bench"> block */
+@layer template.sections {
+  #bench { padding: var(--space-2) var(--space-1); overflow: clip; }
+  #bench .m-spread { color: var(--color-4); }
+  #bench .bn-title { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-1); margin-top: clamp(28px, 5vh, 56px); color: var(--color-2); }
+  #bench .bn-w { justify-self: start; white-space: nowrap; }
+  #bench .bn-w1 { grid-column: 1 / span 2; }
+  #bench .bn-w2 { grid-column: 2 / span 2; }
+  #bench .bn-w3 { grid-column: 3 / span 2; }
+  #bench .bn-photo { margin-top: clamp(32px, 5vw, 64px); }
+  #bench .bn-strips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; aspect-ratio: 16 / 7.4; }
+  #bench .bn-strip { position: relative; overflow: hidden; background: var(--color-7); }
+  #bench .bn-strip img { position: absolute; top: 0; width: calc(400% + 9px); max-width: none; height: 100%; object-fit: cover; }
+  #bench .bn-strip:nth-child(1) img { left: 0; }
+  #bench .bn-strip:nth-child(2) img { left: calc(-100% - 3px); }
+  #bench .bn-strip:nth-child(3) img { left: calc(-200% - 6px); }
+  #bench .bn-strip:nth-child(4) img { left: calc(-300% - 9px); }
+  #bench figcaption { margin-top: 12px; color: var(--color-4); }
+  #bench .bn-cols { margin-top: clamp(40px, 6vw, 72px); row-gap: 24px; }
+  #bench .bn-cols p { max-width: 34ch; color: var(--color-3); }
+  #bench .bn-cols p:nth-child(1) { grid-column: 2; }
+  #bench .bn-cols p:nth-child(2) { grid-column: 3; }
+  #bench .bn-cols p:nth-child(3) { grid-column: 4; }
+  @media (max-width: 47.99em) {
+    #bench .bn-title { grid-template-columns: 1fr; font-size: 17vw; }
+    #bench .bn-w1, #bench .bn-w2, #bench .bn-w3 { grid-column: 1; }
+    #bench .bn-w2 { margin-left: 18%; }
+    #bench .bn-w3 { margin-left: 6%; }
+    #bench .bn-strips { aspect-ratio: 4 / 3.4; }
+    #bench .bn-cols p:nth-child(n) { grid-column: 1 / -1; }
+  }
+}

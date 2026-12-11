@@ -1,0 +1,10 @@
+/* scene:fleet-cursor: from the HTML version's <style data-8b-part="scene:fleet-cursor"> block */
+@layer template.scenes {
+  @keyframes fleet-cursor { from { translate: var(--fleet-x, 0px) 0; } to { translate: calc(var(--fleet-x, 0px) + var(--fleet-w, 0px)) 0; } }
+  [data-8b-live] #fleet .fl-bar { transition: background-color .25s; }
+  [data-8b-live] #fleet .fl-bar:not(.is-past) { background: var(--color-8); }
+  [data-8b-live] #fleet .fl-bar.is-now { background: var(--color-6); }
+  [data-8b-live] #fleet .fl-cursor.is-on { opacity: 1; }
+  [data-8b-live] #fleet .fl-board { view-timeline: --fleet-board block; }
+  [data-8b-live] #fleet .fl-cursor { animation: fleet-cursor linear both; animation-timeline: --fleet-board; animation-range: cover 28vh cover calc(100% - 38vh); }
+}

@@ -1,0 +1,31 @@
+/* section:visit: from the HTML version's <style data-8b-part="section:visit"> block */
+@layer template.sections {
+  #visit { padding: var(--space-2) var(--space-1); }
+  #visit .vs-title { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-1); }
+  #visit .vs-w { justify-self: start; white-space: nowrap; transform-origin: 0 0; }
+  #visit .vs-w1 { grid-column: 1 / span 2; }
+  #visit .vs-w2 { grid-column: 2 / span 2; }
+  #visit .vs-w3 { grid-column: 3 / span 2; }
+  #visit .vs-grid { margin-top: clamp(48px, 7vw, 96px); row-gap: 48px; align-items: start; }
+  #visit .vs-info { grid-column: 1 / span 2; display: grid; gap: 36px; }
+  #visit .vs-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px var(--space-1); }
+  #visit .vs-facts dt { margin-bottom: 6px; color: var(--color-5); }
+  #visit .vs-photo { aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radius-2); background: var(--color-8); }
+  #visit .vs-photo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.07); }
+  #visit .vs-form { grid-column: 3 / span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px var(--space-1); padding: clamp(20px, 2.4vw, 32px); border-radius: var(--radius-2); background: var(--color-8); }
+  #visit .vs-form__title, #visit .vs-wide, #visit .vs-submit { grid-column: 1 / -1; }
+  #visit .m-field__control::placeholder { color: var(--color-5); opacity: 1; }
+  #visit .vs-submit { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; }
+  #visit .vs-status { color: var(--color-1); }
+  #visit .vs-status.is-error { color: var(--color-6); }
+  @media (max-width: 63.99em) {
+    #visit .vs-info, #visit .vs-form { grid-column: 1 / -1; }
+  }
+  @media (max-width: 47.99em) {
+    #visit .vs-title { grid-template-columns: 1fr; font-size: 18vw; }
+    #visit .vs-w1, #visit .vs-w2, #visit .vs-w3 { grid-column: 1; }
+    #visit .vs-w2 { margin-left: 20%; }
+    #visit .vs-w3 { margin-left: 8%; }
+    #visit .vs-facts, #visit .vs-form { grid-template-columns: 1fr; }
+  }
+}
