@@ -14,7 +14,7 @@ Upload `index.html`, LICENSE and CREDITS.md; not this file, README.md, `previews
 
 ## Keep
 - Every `id`, `data-8b-section`, `data-8b-motion` and `data-8b-part` (`section:<id>` styles, `scene:<id>` animation).
-- The parts `tokens`, `base`, `system`, `layers`, `layout`, `motion` and the `8b` style and script (motion runs only inside `@media (prefers-reduced-motion: no-preference)` and `@supports (animation-timeline: view())`, and the script checks the same), and every other `data-8b-*` attribute (`data-8b-items` groups, `data-8b-off`, `data-8b-enter`): the CSS and the kit read them. Items ordered by `--i` follow their group; counts the CSS fixes are listed under Known limits.
+- The parts `tokens`, `base`, `system`, `layers`, `layout`, `motion` and the `8b` style and script (motion runs only inside `@media (prefers-reduced-motion: no-preference) and (scripting: enabled)` and `@supports (animation-timeline: view()) and (order: sibling-index())`, and the script checks the same), and every other `data-8b-*` attribute (`data-8b-items` groups, `data-8b-off`, `data-8b-enter`): the CSS and the kit read them. Items ordered by `--i` follow their group; counts the CSS fixes are listed under Known limits.
 - The REFLOW wordmark on the first screen is not a font: each letter is a 5-column grid of rounded dashes in the markup (.op-wm__letter, .op-wm__row, <i style="grid-column:…">). For another name, redraw the letters in the same way, or replace the block with text.
 - The time bars on the price wall (style="--m:<minutes>") and the pickup windows (style="--a:<hour>;--b:<hour>") are sized from those numbers: update them together with the visible times.
 - Colours and fonts are variables in `:root` (`data-8b-part="tokens"`): `--color-1` #0e0e0e (near-black grained sections), `--color-2` #f5f5f5 (off-white sections, headings), `--color-3` #d0d0d0 (text on dark, wordmark), `--color-4` #8e8e8e (muted text on dark), `--color-5` #575757 (muted text on light), `--color-6` #0000ff (electric blue highlights), `--color-7` #1b1b1b (hairlines on dark), `--color-8` #e2e2e2 (hairlines, form panel); body text needs 4.5:1 contrast.
@@ -52,8 +52,8 @@ All demo text, never to be invented:
 
 ## Known limits
 - The diagnosis checklist is held in place only on screens at least 1024 px wide and 760 px tall, with scroll-driven animations and motion allowed; on phones, tablets and shorter screens the band runs while the list scrolls past.
-- Without scroll-driven animation support (Firefox today) or with reduced motion on, the diagnosis shows every result and the quote at once, the refurbished devices wrap as a grid instead of sliding sideways, and the business schedule shows all its windows without the moving cursor.
+- Without scroll-driven animation support (older browsers) or with reduced motion on, the diagnosis shows every result and the quote at once, the refurbished devices wrap as a grid instead of sliding sideways, and the business schedule shows all its windows without the moving cursor.
 - Without JavaScript the phone menu button cannot open the overlay; the links stay reachable in the footer.
 
 ## Check
-375 and 1440 px, reduced motion on, a browser without scroll-driven animations (Firefox: the finished static layout), console clean; `data-8b-placeholder` and Reflow left only in class names.
+375 and 1440 px, reduced motion on, a browser older than Chrome 138, Safari 26.2 or Firefox 159 (the finished static layout), console clean; `data-8b-placeholder` and Reflow left only in class names.
