@@ -19,7 +19,7 @@ Upload `index.html`, LICENSE and CREDITS.md; not this file, README.md, `previews
 - The time bars on the price wall (style="--m:<minutes>") and the pickup windows (style="--a:<hour>;--b:<hour>") are sized from those numbers: update them together with the visible times.
 - Colours and fonts are variables in `:root` (`data-8b-part="tokens"`): `--color-1` #0e0e0e (near-black grained sections), `--color-2` #f5f5f5 (off-white sections, headings), `--color-3` #d0d0d0 (text on dark, wordmark), `--color-4` #8e8e8e (muted text on dark), `--color-5` #575757 (muted text on light), `--color-6` #0000ff (electric blue highlights), `--color-7` #1b1b1b (hairlines on dark), `--color-8` #e2e2e2 (hairlines, form panel); body text needs 4.5:1 contrast.
 - With reduced motion the page must read in full.
-- Keep the header comment and `<meta name="generator">`. Keep the "Design: 8B" footer link unless the site owner asks to remove it.
+- Keep the header comment (its copyright notice is the one condition of the MIT license) and `<meta name="generator">`. Keep the "Design: 8B" footer link unless the site owner asks to remove it.
 
 ## Replace
 - `data-8b-placeholder` (og-image, favicon, phone, email, form): real value in, attribute out; no value, remove the row (no image: drop `og:image`, set `twitter:card` to `summary`).
